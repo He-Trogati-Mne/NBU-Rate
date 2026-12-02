@@ -300,7 +300,9 @@ https://api.github.com/repos/He-Trogati-Mne/NBU-Rate/releases
 
 [nbu-rate.info](https://nbu-rate.info/)
 
-**Зроблено в Україні 🇺🇦**
+**Зроблено в Україні**
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Ukraine.svg/60px-Flag_of_Ukraine.svg.png" alt="Ukraine" />
 
 </div>
 
