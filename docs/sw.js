@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-v58';
+const CACHE_NAME = 'nbu-rate-v60';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -20,7 +20,8 @@ const FILES = [
   './original-crypto-map.js?v=404-logos',
   './local-stock-map.js?v=405-stocks',
   './logo-catalog-394.js?v=405-stocks',
-  './nbu-app.js?v=privacy-20261203',
+  './nbu-app.js?v=privacy-v62',
+  './page-settings.js?v=privacy-v62',
   './select-ui.js?v=403-release',
   './stocks-home.js?v=403-release',
   './portal.js?v=403-release',
@@ -97,7 +98,7 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (request.mode !== 'navigate' && (/\/(?:bank|flags|stock-logos|crypto-logos)\//.test(url.pathname)||url.pathname.endsWith('/chart.umd.min.js')||['cities/settlements.js','cities/settlements.css','stocks/mobile.css','market-page.js','company-profiles.js','company-profiles.css','portal.css','portal.js','regional.css','regional.js','market-pages.css','uah-compat.js','chart-fallback.js','nbu-app.js','select-ui.js','stocks-home.js','logo-catalog.js','logo-catalog-394.js','original-crypto-map.js','local-stock-map.js'].some(name => url.pathname === new URL(name,self.registration.scope).pathname))) {
+  if (request.mode !== 'navigate' && (/\/(?:bank|flags|stock-logos|crypto-logos)\//.test(url.pathname)||url.pathname.endsWith('/chart.umd.min.js')||['cities/settlements.js','cities/settlements.css','stocks/mobile.css','market-page.js','company-profiles.js','company-profiles.css','portal.css','portal.js','regional.css','regional.js','market-pages.css','uah-compat.js','chart-fallback.js','nbu-app.js','page-settings.js','select-ui.js','stocks-home.js','logo-catalog.js','logo-catalog-394.js','original-crypto-map.js','local-stock-map.js'].some(name => url.pathname === new URL(name,self.registration.scope).pathname))) {
     event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const immutable=(url.searchParams.get('v') === '403-release' && !/(?:original-crypto-map|local-stock-map|logo-catalog(?:-394)?)\.js$/.test(url.pathname))||/\/(?:bank\/optimized|flags)\//.test(url.pathname)||url.pathname.endsWith('/chart.umd.min.js');if(immutable){const hit=await cache.match(request);if(hit)return hit;}try{const r=await fetch(request, {cache:'no-cache'});if(r.ok)await cache.put(request,r.clone());return r;}catch(_){return (await cache.match(request))||Response.error();}})());return;
   }
   if (request.mode !== 'navigate') return;
