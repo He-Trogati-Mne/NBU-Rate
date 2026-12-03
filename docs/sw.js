@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-v54';
+const CACHE_NAME = 'nbu-rate-v55';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -20,7 +20,7 @@ const FILES = [
   './original-crypto-map.js?v=404-logos',
   './local-stock-map.js?v=405-stocks',
   './logo-catalog-394.js?v=405-stocks',
-  './nbu-app.js?v=403-release',
+  './nbu-app.js?v=city-bank-404-fix',
   './select-ui.js?v=403-release',
   './stocks-home.js?v=403-release',
   './portal.js?v=403-release',
