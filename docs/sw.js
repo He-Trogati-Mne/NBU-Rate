@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-v57';
+const CACHE_NAME = 'nbu-rate-v58';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
