@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-v56';
+const CACHE_NAME = 'nbu-rate-v57';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -119,4 +119,3 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
-
