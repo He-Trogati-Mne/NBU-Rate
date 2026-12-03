@@ -972,6 +972,7 @@
             };
 
             try {
+                const feeds=await fetchFeedCandidates('bank-files',8000);const manifest=feeds.filter(x=>x.schemaVersion===1&&Array.isArray(x.files)&&dataTimestamp(x.checkedAt)&&Date.now()-dataTimestamp(x.checkedAt)<86400000).sort((a,b)=>dataTimestamp(b.checkedAt)-dataTimestamp(a.checkedAt))[0];if(manifest)return saveIds(manifest.files);
                 const res = await fetchWithTimeout('https://api.github.com/repos/He-Trogati-Mne/nbu-rate-data/contents/data?ref=main', 8000, 0);
                 if (res.ok) {
                     const list = await res.json();
@@ -999,11 +1000,11 @@
             return new Set(BANKS_CONFIG.map(b => b.id));
         }
 
-        async function fetchBankData(bank, previous = null, previousMeta = {}, health = null) {
+        async function fetchBankData(bank, previous = null, previousMeta = {}, health = null, available = true) {
             const h=health?.data?.[bank.id];
             const rejected=at=>dataTimestamp(h?.updatedAt)>0 && dataTimestamp(h.updatedAt)===dataTimestamp(at) && (h.officialSource===false || h.status==='suspicious');
             if (rejected(previousMeta.updatedAt)) previous=null;
-            const feeds = await fetchFeedCandidates(bank.id, 8000);
+            const feeds = available ? await fetchFeedCandidates(bank.id, 8000) : [];
             const candidates = feeds.map(json => {
                 if (/(^|[./])minfin\.com\.ua(?:[/:]|$)/i.test(json.source || '') || rejected(json.updatedAt)) return null;
                 const data = normalizeBankData(bank.id, json.data || json);
@@ -1091,7 +1092,7 @@
             await loadWithConcurrency(activeBanks, 6, async bank => {
                 const previous = fxBankData[bank.id] || bankCache?.banks?.[bank.id] || null;
                 const meta = bankMeta[bank.id] || bankCache?.meta?.[bank.id] || {};
-                const data = await fetchBankData(bank, previous, meta, health);
+                const data = await fetchBankData(bank, previous, meta, health, availableIds.has(bank.id));
                 if (data) results.push({bank,data});
             });
             const visible = activeBanks.map(bank => results.find(r => r.bank.id === bank.id)).filter(r => r && CARD_RATE_ORDER.some(c => r.data[c]));
