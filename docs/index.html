@@ -106,11 +106,11 @@
             if (t === 'custom') {
                 var raw = safeLS.getItem(CUSTOM_KEY);
                 var c = {};
-                try { c = raw ? JSON.parse(raw) : {}; } catch (e) {}
+                try { c = raw ? JSON.parse(raw) || {} : {}; } catch (e) {}
 
-                var bg = c.bg || '#1a1a1a';
-                var text = c.text || '#e8eaed';
-                var accent = c.accent || '#8ab4f8';
+                var bg = typeof c.bg === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.bg) ? c.bg : '#1a1a1a';
+                var text = typeof c.text === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.text) ? c.text : '#e8eaed';
+                var accent = typeof c.accent === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.accent) ? c.accent : '#8ab4f8';
 
                 var h = String(bg).replace('#', '');
                 if (h.length === 3) h = h.split('').map(function(x) { return x + x; }).join('');
@@ -923,7 +923,7 @@ img.crypto-icon:is([data-symbol="XRP"],[data-symbol="XLM"]){padding:3px!importan
 
     
     <script defer src="./chart-fallback.js?v=403-release"></script>
-    <script defer src="./nbu-app.js?v=privacy-20261203"></script>
+    <script defer src="./nbu-app.js?v=privacy-v62"></script>
 <script defer src="./select-ui.js?v=403-release"></script>
 
 <script defer src="./stocks-home.js?v=403-release"></script>
