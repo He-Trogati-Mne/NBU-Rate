@@ -427,9 +427,26 @@
             refreshBankLogosForTheme();
         }
 
+        // Recover incomplete or malformed shared settings from older pages.
+        function readCustomColors() {
+            let saved;
+            try { saved = JSON.parse(safeLS.getItem(CUSTOM_COLORS_KEY) || 'null'); } catch (_) {}
+            const colors = {};
+            for (const key of Object.keys(DEFAULT_CUSTOM)) {
+                const value = saved && saved[key];
+                const rgb = typeof value === 'string' ? hexToRgb(value) : null;
+                colors[key] = rgb ? rgbToHex(rgb) : DEFAULT_CUSTOM[key];
+            }
+            if (!saved || Object.keys(colors).some(key => saved[key] !== colors[key])) {
+                safeLS.setItem(CUSTOM_COLORS_KEY, JSON.stringify(colors));
+            }
+            return colors;
+        }
+
         function initTheme() {
-            const theme = safeLS.getItem(THEME_KEY) || 'system';
-            const custom = JSON.parse(safeLS.getItem(CUSTOM_COLORS_KEY) || 'null') || DEFAULT_CUSTOM;
+            const storedTheme = safeLS.getItem(THEME_KEY);
+            const theme = ['system','light','dark','custom'].includes(storedTheme) ? storedTheme : 'system';
+            const custom = readCustomColors();
             applyTheme(theme, custom);
             $('#color-bg').value = custom.bg; $('#hex-bg').value = custom.bg.toUpperCase();
             $('#color-text').value = custom.text; $('#hex-text').value = custom.text.toUpperCase();
@@ -437,7 +454,7 @@
             $$('#theme-switch button').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const th = btn.dataset.theme; safeLS.setItem(THEME_KEY, th);
-                    const c = JSON.parse(safeLS.getItem(CUSTOM_COLORS_KEY) || 'null') || DEFAULT_CUSTOM;
+                    const c = readCustomColors();
                     applyTheme(th, c); setFavicon(safeLS.getItem(PRESET_KEY)); renderChart(); renderCryptoCards();
                     if ($('#crypto-chart-modal').classList.contains('visible')) renderCryptoModalChart();
                 });
@@ -2337,7 +2354,7 @@
 
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
                 const theme = safeLS.getItem(THEME_KEY) || 'system';
-                if (theme === 'system') { const c = JSON.parse(safeLS.getItem(CUSTOM_COLORS_KEY) || 'null') || DEFAULT_CUSTOM; applyTheme('system', c); }
+                if (theme === 'system') { const c = readCustomColors(); applyTheme('system', c); }
             });
 
             setupBankCarouselEvents();
