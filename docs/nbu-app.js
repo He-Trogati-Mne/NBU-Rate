@@ -1731,11 +1731,6 @@
             convert();
         }
 
-        function handlePrivacyAnchor() {
-            if (window.location.hash !== '#privacy') return;
-            const p = document.getElementById('privacy'); if (!p) return;
-            p.open = true; setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-        }
 
         // ===== Connected calculators, history insights, bank comparison, PWA and alerts =====
         // All financial data is read from the same NBU, bank and crypto sources as the original page.
@@ -2269,8 +2264,7 @@
             // The deferred Chart.js script has finished before DOMContentLoaded.
             // If it could not load, the existing canvas fallback handles the charts.
             // Chart.js is requested only after a chart is needed.
-            initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit(); handlePrivacyAnchor();
-            window.addEventListener('hashchange', handlePrivacyAnchor);
+            initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit();
 
             $$('#period-switcher .period-btn').forEach(btn => {
                 btn.addEventListener('click', () => { $$('#period-switcher .period-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentPeriod = btn.dataset.period; renderChart(); });
