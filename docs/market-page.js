@@ -5,8 +5,8 @@ function table(host,head,rows){const wrap=document.createElement('div');wrap.cla
 const locale=()=>lang()==='en'?'en-US':'uk-UA',time=v=>D.time(v,lang());
 
 
-function stockIcon(symbol){
-  const wrap=document.createElement('span');wrap.className='stock-table-cell';wrap.dataset.symbol=symbol;
+function stockIcon(symbol,quote){
+  const wrap=document.createElement('span');wrap.className='stock-table-cell stock-chart-trigger';wrap.dataset.symbol=symbol;wrap.setAttribute('role','button');wrap.tabIndex=0;wrap.title=tr('Відкрити графік','Open chart');wrap.setAttribute('aria-label',symbol+' — '+wrap.title);wrap.addEventListener('click',()=>window.NbuStockChart?.open(quote));wrap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.NbuStockChart?.open(quote);}});
   const box=document.createElement('span');box.className='stock-table-logo';box.setAttribute('aria-hidden','true');
   const fallback=document.createElement('span');fallback.className='stock-table-fallback';fallback.textContent=symbol.split('.')[0].slice(0,4);box.append(fallback);
   const label=document.createElement('span');label.textContent=symbol;wrap.append(box,label);
@@ -38,9 +38,11 @@ function bankIcon(id,name){
   wrap.append(label);
   return wrap;
 }
-function cryptoIcon(symbol, meta){
+function cryptoIcon(symbol, meta, quote){
   const wrap=document.createElement('span');
-  wrap.className='crypto-ticker-cell';
+  wrap.className='crypto-ticker-cell stock-chart-trigger';
+  wrap.tabIndex=0;wrap.setAttribute('role','button');wrap.title=tr('Відкрити графік','Open chart');wrap.setAttribute('aria-label',symbol+' — '+wrap.title);
+  const open=()=>window.NbuStockChart?.open(quote);wrap.addEventListener('click',open);wrap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   const [uk,en,glyph,color]=(meta||[]);
   const imgPath=(window.NbuOriginalCrypto&&window.NbuOriginalCrypto[symbol])?('../'+window.NbuOriginalCrypto[symbol]):'';
   if(imgPath){
@@ -86,6 +88,8 @@ function bankVisualChoice(){
         btn.dataset.value=opt.value;
         const text=document.createElement('span');
         text.textContent=opt.textContent||opt.value;
+        const flag=D.catalog.nbu[opt.value]?.[4];
+        if(flag){const img=document.createElement('img');img.src='../flags/'+flag+'.png';img.alt='';img.width=22;img.height=15;img.decoding='async';btn.append(img);}
         btn.append(text);
         btn.addEventListener('click',()=>{
             if(select.value===opt.value)return;
@@ -101,7 +105,7 @@ function bankVisualChoice(){
     sync();
 }
 
-function render(feed){if(kind==='nbu'){const r=feed.items.find(x=>x.symbol===code);if(!r)throw Error('No currency');$('quote').textContent='1 '+code+' = '+D.fmt(r.price,'nbu',lang(),'₴');$('quote-date').textContent=tr('Офіційний курс на ','Official rate on ')+time(r.asOf);const f=(v,d)=>new Intl.NumberFormat(locale(),{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);table($('forward'),[code,'UAH'],[1,10,50,100,500,1000].map(v=>[v,f(v*r.price,2)]));table($('reverse'),['UAH',code],[100,500,1000,5000,10000].map(v=>[v,f(v/r.price,4)]));}else {const fallbackMeta=s=>D.catalog[kind]?.[s]||[s,s,s.slice(0,1),'#77b7ff'];const name=r=>(r.meta||fallbackMeta(r.symbol))[lang()==='en'?1:0];const headings=kind==='crypto'?[tr('Криптовалюта','Cryptocurrency'),tr('Ціна','Price'),tr('Дата спостереження','Quote date')]:[tr('Тікер','Ticker'),tr('Назва','Name'),tr('Ціна','Price'),tr('Дата спостереження','Quote date')];if(kind==='stocks')headings.push(tr('Історія компанії','Company history'));const rows=feed.items.map(r=>{const price=D.fmt(r.price,kind,lang(),r.currency);if(kind==='crypto'){const meta=r.meta||fallbackMeta(r.symbol);return [cryptoIcon(r.symbol,meta),price,time(r.asOf)];}const identity=kind==='stocks'?stockIcon(r.symbol):r.symbol;const row=[identity,name(r),price,time(r.asOf)];if(kind==='stocks'&&window.NbuCompany)row.push(window.NbuCompany.button(r.symbol,name(r),()=>identity.querySelector('img.is-loaded')?.src,price));return row;});table($('quotes'),headings,rows);if(kind==='crypto'){const count=$('crypto-count');if(count)count.textContent=tr('Доступно криптовалют: ','Cryptocurrencies available: ')+feed.items.length;}}}
+function render(feed){if(kind==='nbu'){const r=feed.items.find(x=>x.symbol===code);if(!r)throw Error('No currency');$('quote').textContent='1 '+code+' = '+D.fmt(r.price,'nbu',lang(),'₴');$('quote-date').textContent=tr('Офіційний курс на ','Official rate on ')+time(r.asOf);const f=(v,d)=>new Intl.NumberFormat(locale(),{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);table($('forward'),[code,'UAH'],[1,10,50,100,500,1000].map(v=>[v,f(v*r.price,2)]));table($('reverse'),['UAH',code],[100,500,1000,5000,10000].map(v=>[v,f(v/r.price,4)]));}else {const fallbackMeta=s=>D.catalog[kind]?.[s]||[s,s,s.slice(0,1),'#77b7ff'];const name=r=>(r.meta||fallbackMeta(r.symbol))[lang()==='en'?1:0];const headings=kind==='crypto'?[tr('Криптовалюта','Cryptocurrency'),tr('Ціна','Price'),tr('Дата спостереження','Quote date')]:[tr('Тікер','Ticker'),tr('Назва','Name'),tr('Ціна','Price'),tr('Дата спостереження','Quote date')];if(kind==='stocks')headings.push(tr('Історія компанії','Company history'));const rows=feed.items.map(r=>{const price=D.fmt(r.price,kind,lang(),r.currency);if(kind==='crypto'){const meta=r.meta||fallbackMeta(r.symbol);return [cryptoIcon(r.symbol,meta,r),price,time(r.asOf)];}const identity=kind==='stocks'?stockIcon(r.symbol,r):r.symbol;const row=[identity,name(r),price,time(r.asOf)];if(kind==='stocks'&&window.NbuCompany)row.push(window.NbuCompany.button(r.symbol,name(r),()=>identity.querySelector('img.is-loaded')?.src,price));return row;});table($('quotes'),headings,rows);if(kind==='crypto'){const count=$('crypto-count');if(count)count.textContent=tr('Доступно криптовалют: ','Cryptocurrencies available: ')+feed.items.length;}}}
 const bankLabels={updated:['Оновлено','Updated'],available:['Дані доступні','Data available'],saved:['Збережені дані','Saved data'],missing:['Немає даних','No data'],unverified:['Непідтверджене джерело','Unverified source'],suspicious:['Потребує перевірки','Needs verification']};
 function bankState(id){return D.bankState(id,bankResults.get(id),bankReports,bankFailures.has(id));}
 function bankRender(){const c=$('bank-currency').value;const ids=Object.keys(NbuBankNames);const rows=ids.map(id=>{const r=bankResults.get(id),v=r?.items.find(x=>x.symbol===c),state=bankState(id),show=v&&!['unverified','suspicious'].includes(state);const name=lang()==='en'?NbuBankNamesEn[id]||NbuBankNames[id]:NbuBankNames[id];const badge=document.createElement('span');badge.className='bank-feed-state';badge.dataset.state=state;badge.textContent=tr(...bankLabels[state]);if(r&&!v)badge.textContent+=' · '+tr('немає '+c,'no '+c);return {sortName:name,row:[bankIcon(id,name),show?D.fmt(v.buy,'nbu',lang()):'—',show?D.fmt(v.sell,'nbu',lang()):'—',({cash:tr('Готівковий','Cash'),card:tr('Картковий','Card'),online:tr('Онлайн','Online')})[r?.rateType]||'—',time(r?.rateDate),time(r?.updatedAt),badge]};}).sort((a,b)=>a.sortName.localeCompare(b.sortName,locale())).map(x=>x.row);table($('quotes'),[tr('Банк','Bank'),tr('Купівля, UAH','Buy, UAH'),tr('Продаж, UAH','Sell, UAH'),tr('Тип','Type'),tr('Дата курсу','Rate date'),tr('Збір даних','Collected'),tr('Стан','Status')],rows);}
