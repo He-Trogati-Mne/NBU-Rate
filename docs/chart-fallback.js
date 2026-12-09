@@ -1,4 +1,3 @@
-/* Small offline canvas chart fallback. The original Chart.js is used when present. */
 (function () {
     if (typeof window.Chart === 'function') return;
     class OfflineChart {
