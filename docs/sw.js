@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-v60';
+const CACHE_NAME = 'nbu-rate-refactor-aeacd2a140f2';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -13,37 +13,106 @@ const MARKET_LOGO_URLS = new Set(MARKET_LOGOS.map(file => new URL(file, self.reg
 
 const FILES = [
   ...MARKET_LOGOS,
-  './',
-  './index.html',
-  './uah-compat.js?v=403-release',
-  './chart-fallback.js?v=403-release',
-  './original-crypto-map.js?v=404-logos',
-  './local-stock-map.js?v=405-stocks',
-  './logo-catalog-394.js?v=405-stocks',
-  './nbu-app.js?v=privacy-v62',
-  './page-settings.js?v=privacy-v62',
-  './select-ui.js?v=403-release',
-  './stocks-home.js?v=403-release',
-  './portal.js?v=403-release',
-  './company-profiles.js?v=403-release',
-  './company-profiles.css?v=403-release',
-  './favicon/site.webmanifest',
-  './favicon/web-app-manifest-192x192.png',
-  './favicon/web-app-manifest-512x512.png',
-  './favicon/apple-touch-icon.png',
-  './favicon/favicon-16x16.png',
-  './favicon/favicon-32x32.png',
-  './favicon/favicon-96x96.png',
-  './favicon/favicon.ico',
-  './favicon/favicon.svg',
-  './favicon/browserconfig.xml',
-  './manifest.webmanifest',
-  './manifest-android.webmanifest',
-  './stock-logos.json',
-  './crypto-logos.json',
-  './404.html',
-  './offline.html'
+  "./graphics/",
+  "./browser-logos/firefox.webp",
+  "./browser-logos/edge.webp",
+  "./browser-logos/chrome.webp",
+  "./calculators/",
+  "./calculators/index.html",
+  "./index.html",
+  "./about/",
+  "./about/index.html",
+  "./nbu.webp",
+  "./privacy/",
+  "./403.html",
+  "./500.html",
+  "./503.html",
+  "./developer/",
+  "./developer/index.html",
+  "./developer/favicon.ico",
+  "./developer/avatar.webp",
+  "./developer/icon-1.png",
+  "./developer/icon-2.png",
+  "./developer/icon-3.png",
+  "./developer/icon-4.png",
+  "./developer/icon-5.png",
+  "./developer/icon-6.png",
+  "./developer/icon-7.png",
+  "./favicon/site.webmanifest",
+  "./favicon/web-app-manifest-192x192.png",
+  "./favicon/web-app-manifest-512x512.png",
+  "./favicon/apple-touch-icon.png",
+  "./favicon/favicon-16x16.png",
+  "./favicon/favicon-32x32.png",
+  "./favicon/favicon-96x96.png",
+  "./favicon/favicon.ico",
+  "./favicon/favicon.svg",
+  "./favicon/browserconfig.xml",
+  "./manifest.webmanifest",
+  "./manifest-android.webmanifest",
+  "./stock-logos.json",
+  "./crypto-logos.json",
+  "./404.html",
+  "./offline.html",
+  "./about/about.css?v=41880dc2bcb8",
+  "./bank-list.js?v=a7805f9461bd",
+  "./cache-recovery.css?v=387f58710257",
+  "./cache-recovery.js?v=d1e7c41d6a4e",
+  "./calculators/base.css?v=a7a061ba6791",
+  "./calculators/calculators.js?v=aaf71611405e",
+  "./calculators/interface.css?v=6f42da5a9afd",
+  "./calculators/qr-library.js?v=19b70109acc6",
+  "./calculators/qr-payment.js?v=9980c54dcaa7",
+  "./calculators/select-controls.js?v=8e896ce83e16",
+  "./calculators/tax-engine.js?v=52fccd8b5580",
+  "./calculators/tax-rates.js?v=e984ff69cd82",
+  "./chart-fallback.js?v=d69c8dc9c59f",
+  "./chart.umd.min.js?v=e9b0f8751060",
+  "./cities/settlements.css?v=c67d9cd0f0f4",
+  "./cities/settlements.js?v=97247cd2f607",
+  "./company-profiles.css?v=026ff1a8f5d9",
+  "./company-profiles.js?v=d7ca9e4c36b0",
+  "./developer/code-background.css?v=287b5638452e",
+  "./developer/code-background.js?v=08d905af83e4",
+  "./developer/interface.css?v=b44baa00f3a8",
+  "./developer/layout.css?v=2b5810b5617d",
+  "./extension-preview.js?v=1169b641b9ff",
+  "./graphics/graphics-tabs.js?v=90b6b3471579",
+  "./graphics/widgets-builder.css?v=884e419326f3",
+  "./graphics/widgets-builder.js?v=1183371a19c3",
+  "./home-interface.css?v=7589f6e540c4",
+  "./home-lite.css?v=b162441df41b",
+  "./home-lite.js?v=d845ade34208",
+  "./local-stock-map.js?v=353238eb9c70",
+  "./logo-catalog.js?v=b04fc066a274",
+  "./market-data.js?v=d258fbc130a2",
+  "./market-page.js?v=d1ba902c6fea",
+  "./market-pages.css?v=fd3f5f7138a2",
+  "./nbu-app.js?v=46654cca43c2",
+  "./original-crypto-map.js?v=b770921c298d",
+  "./page-settings-init.js?v=4bff39f713b6",
+  "./page-settings.js?v=7d44823c76c7",
+  "./portal.js?v=fc67eabe1059",
+  "./regional.css?v=9b6169035e76",
+  "./regional.js?v=530e1bab20ae",
+  "./secondary-brand.css?v=cb05e26f2649",
+  "./select-ui.js?v=f426a58bf5fd",
+  "./shared-footer.css?v=b55f148e41b5",
+  "./shared-footer.js?v=ae7fc2858a70",
+  "./site-scrollbars.css?v=d6781013fcc8",
+  "./site-shell.css?v=2acba663dcac",
+  "./site-update.js?v=ea49a58e1d65",
+  "./stock-chart.js?v=6e284326b4a6",
+  "./stocks-home.js?v=87017c3320b0",
+  "./stocks/mobile.css?v=fe35846e0107",
+  "./uah-compat.js?v=b243d484b5ef",
+  "./ui-translations.js?v=e9694ee16fc0",
+  "./widget/widget.css?v=bdf4d0122d5c",
+  "./widget/widget.js?v=cf85bca05233",
 ];
+
+const STATIC_ASSETS = new Set(FILES.filter(file => /\.(?:css|js)\?v=[a-f0-9]{12}$/.test(file)).map(file => new URL(file, self.registration.scope).href));
+const STATIC_PATHS = new Set([...STATIC_ASSETS].map(file => new URL(file).pathname));
 
 const OFFLINE_URL = new URL('./index.html', self.registration.scope).href;
 
@@ -83,6 +152,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  if (url.searchParams.has('_nbu_recovery')) {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
   if (MARKET_LOGO_URLS.has(url.href) && request.mode !== 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -98,8 +171,19 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (request.mode !== 'navigate' && (/\/(?:bank|flags|stock-logos|crypto-logos)\//.test(url.pathname)||url.pathname.endsWith('/chart.umd.min.js')||['cities/settlements.js','cities/settlements.css','stocks/mobile.css','market-page.js','company-profiles.js','company-profiles.css','portal.css','portal.js','regional.css','regional.js','market-pages.css','uah-compat.js','chart-fallback.js','nbu-app.js','page-settings.js','select-ui.js','stocks-home.js','logo-catalog.js','logo-catalog-394.js','original-crypto-map.js','local-stock-map.js'].some(name => url.pathname === new URL(name,self.registration.scope).pathname))) {
-    event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);const immutable=(url.searchParams.get('v') === '403-release' && !/(?:original-crypto-map|local-stock-map|logo-catalog(?:-394)?)\.js$/.test(url.pathname))||/\/(?:bank\/optimized|flags)\//.test(url.pathname)||url.pathname.endsWith('/chart.umd.min.js');if(immutable){const hit=await cache.match(request);if(hit)return hit;}try{const r=await fetch(request, {cache:'no-cache'});if(r.ok)await cache.put(request,r.clone());return r;}catch(_){return (await cache.match(request))||Response.error();}})());return;
+  if (request.mode !== 'navigate' && (STATIC_PATHS.has(url.pathname) || /\/(?:bank|flags|stock-logos|crypto-logos)\//.test(url.pathname))) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      // Only exact content-versioned URLs and existing immutable image paths use cache-first.
+      const immutable = STATIC_ASSETS.has(url.href) || /\/(?:bank\/optimized|flags)\//.test(url.pathname);
+      if (immutable) { const hit = await cache.match(request); if (hit) return hit; }
+      try {
+        const response = await fetch(request, {cache:'no-cache'});
+        if (response.ok) await cache.put(request,response.clone());
+        return response;
+      } catch (_) { return (await cache.match(request)) || Response.error(); }
+    })());
+    return;
   }
   if (request.mode !== 'navigate') return;
   const root = new URL('./', self.registration.scope);
