@@ -67,3 +67,4 @@
   function init(){document.querySelectorAll('select.fx-select').forEach(enhanceSelect);document.querySelectorAll('input.fx-input[type="number"]:not([readonly])').forEach(enhanceNumber)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
