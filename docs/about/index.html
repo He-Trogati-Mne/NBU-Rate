@@ -1,0 +1,204 @@
+<!doctype html>
+<html data-page-theme="light" lang="uk">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Про сайт — NBU Rate</title>
+<meta content="Про NBU Rate: можливості, джерела, обмеження та підтримка незалежного проєкту." name="description"/>
+<link href="https://nbu-rate.info/about/" rel="canonical"/>
+<link href="/favicon.ico" rel="icon"/>
+<link href="/market-pages.css?v=fd3f5f7138a2" rel="stylesheet"/>
+<script src="/page-settings.js?v=7d44823c76c7"></script>
+<style>
+
+:root{--bg-elev:var(--panel);--surface-1:color-mix(in srgb,var(--panel) 90%,var(--text) 10%);--text-muted:var(--muted);--border:var(--line);--hover:var(--soft)}
+:root[data-page-theme=dark]{--surface-1:color-mix(in srgb,var(--panel) 95%,var(--text) 5%)}
+.page{max-width:1160px;margin:auto;padding:24px 16px 44px}#privacy{background:var(--bg-elev);border:1px solid var(--border);border-radius:18px;padding-top:25px}#privacy h1{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(17px,3vw,23px);text-align:center;margin:0 18px 12px;line-height:1.4;letter-spacing:0}#privacy h1 svg{width:24px;height:24px;color:var(--accent);flex:none}.bottom{display:block;text-align:center;color:var(--text-muted);font-size:12px;margin-top:20px}#privacy article.privacy-source{margin:0}#privacy .privacy-source h5{margin:0}@media(max-width:600px){.page{padding:14px 10px 30px}#privacy{border-radius:12px}}
+#privacy{scroll-margin-top:24px}
+#privacy .privacy-policy{max-width:1120px;margin:0 auto;text-align:center;padding:0 clamp(18px,4vw,48px) 32px;font-size:14px;line-height:1.8;overflow-wrap:anywhere;color:var(--text-muted)}
+#privacy .privacy-meta{font-size:12px;color:var(--text-muted);margin:0 auto 26px;line-height:1.6}
+#privacy .privacy-section{margin:0 auto 27px;padding:0;max-width:100%;border:0}
+#privacy .privacy-section h3{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 11px;color:var(--text);font-size:15px;font-weight:750;letter-spacing:0;line-height:1.5}
+#privacy .privacy-icon{width:19px;height:19px;color:var(--accent);flex:none;vertical-align:middle}
+#privacy .privacy-section p{margin:0 auto 9px}
+#privacy .privacy-section p:last-child{margin-bottom:0}
+#privacy .privacy-links{padding-top:20px;border-top:1px solid var(--border);margin-top:4px}
+#privacy .privacy-links p{color:var(--text);font-size:14px;font-weight:700;margin:0 0 12px}
+#privacy .privacy-links div{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:9px 0 0}
+#privacy .privacy-links a,.fx-footer-meta .privacy-footer-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;min-height:39px;box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:var(--surface-1);font-size:12px;font-weight:750;line-height:1.35;color:var(--text);text-decoration:none;transition:border-color .2s,color .2s,background .2s,transform .2s}
+#privacy .privacy-links a{min-height:34px;padding:7px 11px;font-weight:650}
+#privacy .privacy-links a:hover,.fx-footer-meta .privacy-footer-link:hover{border-color:var(--accent);color:var(--accent);background:var(--hover)}
+#privacy .privacy-links a:focus-visible,.fx-footer-meta .privacy-footer-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#privacy .privacy-external-icon{width:13px;height:13px;flex:none;color:var(--accent)}
+.fx-footer-meta .privacy-footer-link{white-space:nowrap}
+.fx-footer-meta .privacy-footer-link svg{width:17px;height:17px;flex:none;color:var(--accent)}
+.fx-footer-meta .nbu-donate{min-height:39px;box-sizing:border-box}
+#privacy summary span{line-height:1.4;text-align:center}
+@media(max-width:600px){#privacy .privacy-policy{padding:0 18px 24px;font-size:13px;line-height:1.75}#privacy .privacy-section{margin-bottom:24px}#privacy .privacy-section h3{font-size:14px}#privacy summary{font-size:13px;letter-spacing:.5px}.fx-footer-meta .privacy-footer-link,.fx-footer-meta .nbu-donate{width:100%;justify-content:center;white-space:normal}}
+
+#privacy .privacy-links .privacy-sources-intro{font-weight:400;color:var(--text-muted);max-width:760px;margin:0 auto 20px;font-size:13px}
+#privacy .privacy-source-group{color:var(--text);font-size:14px;font-weight:750;margin:24px 0 12px}
+#privacy .privacy-links .privacy-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:0}
+#privacy .privacy-source{border:1px solid var(--border);border-radius:12px;background:var(--surface-1);padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+#privacy .privacy-source h5{font-size:14px;color:var(--text);margin:0;line-height:1.4}
+#privacy .privacy-links .privacy-source-desc{color:var(--text-muted);font-size:12px;line-height:1.6;font-weight:400;margin:0;flex:1}
+#privacy .privacy-links .privacy-source-actions{gap:6px;margin:3px 0 0;align-items:center}
+#privacy .privacy-source-actions a{font-size:11px;min-height:30px;padding:5px 9px;background:transparent}
+
+
+#privacy .privacy-source .privacy-source-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid var(--border);border-radius:13px;background:var(--bg-elev);color:var(--accent);margin:0 0 5px;overflow:hidden}
+#privacy .privacy-source-icon svg,#privacy .privacy-source-icon img{width:27px;height:27px;object-fit:contain;display:block}
+#privacy .privacy-source-icon.has-logo{background:var(--bg-elev)}
+#privacy .privacy-source-icon.has-logo img{width:32px;height:32px;border-radius:7px}
+#privacy .privacy-source-icon.has-logo svg{width:30px;height:30px;color:var(--text)}
+#privacy .privacy-source-icon.has-logo svg.privacy-bybit{width:36px;height:22px}
+.container{max-width:960px;margin:0 auto;padding:0 20px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.hero{position:relative;padding:56px 0 40px;overflow:hidden;background:var(--bg)}
+.hero::before{content:"";position:absolute;top:-160px;left:50%;transform:translateX(-50%);width:700px;height:420px;background:radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 65%);pointer-events:none}
+.hero-content{position:relative;text-align:center;z-index:1}
+.hero-logo{display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:22px;background:linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #000));color:var(--accent-text);font-size:40px;font-weight:800;font-family:ui-monospace, Menlo, Consolas, monospace;box-shadow:0 6px 20px color-mix(in srgb, var(--accent) 22%, transparent);margin-bottom:20px}
+.hero h1{font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-1.5px;margin-bottom:10px}
+.hero-subtitle{font-size:16px;color:var(--text-muted);max-width:500px;margin:0 auto 20px}
+.hero-status{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 18px;max-width:100%;box-sizing:border-box;background:var(--bg-elev);border:1px solid var(--border);border-radius:100px;font-size:13px;font-weight:600;color:var(--text-muted);box-shadow:var(--shadow-sm);text-align:center;line-height:1.45}
+.hero-status-main{display:flex;align-items:center;justify-content:center;gap:8px}
+.hero-status-details{display:flex;justify-content:center;flex-wrap:wrap;column-gap:7px;row-gap:2px;font-size:11px;font-weight:500;text-align:center}
+.hero-status-details[hidden],.hero-status-notice[hidden]{display:none}
+.hero-status-details > span{white-space:nowrap}
+.hero-status-details > span + span::before{content:"·";margin-right:7px}
+.hero-status-notice{font-size:11px;font-weight:600;color:var(--negative)}
+.hero-status.loading .hero-status-notice{color:var(--accent)}
+.hero-status.error .hero-status-main{color:var(--negative)}
+.status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--positive);box-shadow:0 0 0 3px color-mix(in srgb, var(--positive) 20%, transparent)}
+.hero-status.loading .status-dot{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);animation:pulse 1.5s ease-in-out infinite}
+.hero-status.error   .status-dot{background:var(--negative);box-shadow:0 0 0 3px color-mix(in srgb, var(--negative) 20%, transparent)}
+@keyframes pulse{0%, 100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.85)}}
+.settings-btn{position:absolute;top:24px;right:20px;background:var(--bg-elev);border:1px solid var(--border);width:44px;height:44px;border-radius:12px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:color 0.2s, border-color 0.2s, transform 0.5s var(--ease-smooth), box-shadow 0.2s;box-shadow:var(--shadow-sm);z-index:2}
+.settings-btn:hover{color:var(--accent);border-color:var(--accent);box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent)}
+.settings-btn:active{transform:rotate(90deg) scale(0.92)}
+.settings-btn.open{transform:rotate(120deg);color:var(--accent);border-color:var(--accent)}
+.settings-btn svg{width:20px;height:20px}
+:root[data-a11y-cvd="true"] .hero-status.error .status-dot{border-radius:2px}
+@media  (max-width:700px){.hero{padding:40px 0 32px}
+.hero-logo{width:68px;height:68px;font-size:34px}
+.settings-btn{top:16px;right:16px;width:40px;height:40px}}
+
+
+
+.settings-btn,.settings-btn:hover,.settings-btn:active,.settings-btn.open{transform:none!important;transition:none!important}
+.settings-btn svg,.settings-btn.open svg{transform:none!important;transition:none!important;animation:none!important}
+
+@media  (max-width: 700px){html[data-device="android"] .hero,html[data-device="ios"] .hero{padding-top:max(40px,env(safe-area-inset-top) + 24px)}}
+@media  (display-mode: fullscreen){html[data-device="android"] .hero{padding-top:max(40px, env(safe-area-inset-top, 0px) + 24px)}}
+
+
+
+
+.hero-logo{background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
+.hero-logo img{width:100%;height:100%;object-fit:contain;display:block;filter:none!important}
+.hero{padding:28px 0 22px;background:linear-gradient(120deg,var(--bg) 32%,color-mix(in srgb,var(--accent) 7%,var(--bg)))}
+.hero::before{left:84%;top:-210px;width:760px;height:500px}
+.hero>.container{max-width:1320px}
+.hero>.container{position:relative}
+.hero-content{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:16px;align-items:center;text-align:left;justify-content:center;max-width:700px;margin:0 auto;padding-right:0}
+.hero-logo{grid-row:1/3;width:60px;height:60px;margin:0;align-self:center}
+.hero h1{font-size:clamp(27px,3.2vw,40px);line-height:1.1;margin:0;letter-spacing:-1.4px}
+.hero-subtitle{grid-column:2;margin:5px 0 0;max-width:none;font-size:14px}
+.hero-status{grid-column:2;justify-self:start;margin:12px 0 0;border-radius:11px;align-items:flex-start;padding:7px 12px;text-align:left;max-width:max-content}
+.hero-status-details{justify-content:flex-start;text-align:left}
+.hero>.container>.settings-btn{top:2px;right:20px}
+@media (max-width:900px){.hero>.container>.settings-btn{right:20px}}
+@media (max-width:600px){.hero{padding:22px 0 15px}
+.hero-content{grid-template-columns:42px minmax(0,1fr);gap:5px 11px;padding-right:45px}
+.hero-logo{width:42px;height:42px}
+.hero h1{font-size:26px}
+.hero-subtitle{font-size:12px}
+.hero-status{grid-column:1/-1;margin-top:9px}
+.hero>.container>.settings-btn{right:14px}}
+.hero{background:transparent;padding:30px 0 18px}
+.hero::before{display:none}
+.hero-content{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;max-width:none;margin:0 auto;padding:0 48px}
+.hero-brand{display:flex;align-items:center;justify-content:center;gap:12px}
+.hero-logo{width:56px;height:56px;margin:0;flex:none;align-self:center}
+.hero h1{margin:0;font-size:clamp(26px,3.2vw,40px)}
+.hero-subtitle{margin:0;max-width:560px;text-align:center}
+.hero-status{margin:2px 0 0;align-items:center;text-align:center;justify-self:center;max-width:100%}
+.hero-status-details{justify-content:center;text-align:center}
+@media (max-width:600px){.hero{padding:22px 0 16px}
+.hero-content{padding:0 30px;gap:8px}
+.hero-brand{gap:8px}
+.hero-logo{width:42px;height:42px}
+.hero h1{font-size:26px}
+.hero-subtitle{font-size:12px}
+.hero-status{margin:4px 0 0}
+.hero>.container>.settings-btn{right:10px;top:0;width:34px;height:34px}}
+.hero .hero-brand{display:flex;align-items:center;justify-content:center;gap:15px;max-width:100%}
+.hero .hero-logo{width:64px;height:64px;flex:0 0 64px;margin:0}
+.hero-brand-copy{min-width:0;text-align:left}
+.hero .hero-brand-copy h1{font-weight:760;letter-spacing:-1px;font-size:clamp(28px,3vw,38px);line-height:1.12;margin:0 0 5px}
+.hero .hero-brand-copy .hero-subtitle{margin:0;text-align:left;font-size:13px;line-height:1.45;max-width:440px}
+.hero .hero-content{gap:14px}
+.hero .hero-status{margin:0;padding:8px 16px;border-radius:12px}
+@media (max-width:600px){.hero .hero-brand{gap:10px}
+.hero .hero-logo{width:48px;height:48px;flex-basis:48px}
+.hero .hero-brand-copy h1{font-size:27px}
+.hero .hero-brand-copy .hero-subtitle{font-size:11px;max-width:245px}
+.hero .hero-content{padding-inline:34px;gap:11px}}
+.hero .hero-content{gap:10px;padding-inline:48px;align-items:center;text-align:center}
+.hero .hero-brand{width:max-content;max-width:100%;gap:12px;margin-inline:auto}
+.hero .hero-logo{width:56px;height:56px;flex-basis:56px}
+.hero .hero-brand-copy h1{margin:0;font-weight:800;line-height:1.1;text-align:center}
+.hero .hero-content>.hero-subtitle{margin:0 auto;text-align:center;max-width:560px;font-size:14px;line-height:1.45}
+.hero .hero-status{margin:2px auto 0;text-align:center;align-items:center}
+@media (max-width:600px){.hero .hero-content{padding-inline:32px;gap:9px}
+.hero .hero-brand{gap:10px}
+.hero .hero-logo{width:44px;height:44px;flex-basis:44px}
+.hero .hero-brand-copy h1{font-size:27px}
+.hero .hero-content>.hero-subtitle{font-size:12px;max-width:100%}}
+
+:root{--shadow-sm:0 1px 3px #0f141910,0 1px 2px #0f14190a;--positive:#0d652d;--negative:#c5221f;--ease-smooth:cubic-bezier(.22,1,.36,1)}
+:root[data-page-theme=dark]{--shadow-sm:0 1px 3px #0006,0 1px 2px #0006;--positive:#56d68b;--negative:#ff6b6b}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+header.hero{display:block;margin:0;}
+.hero .settings-btn{padding:0;min-height:0;}
+.hero .settings-btn[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+.page{padding-top:0}
+.privacy-home-row{display:flex;justify-content:center;margin:0 0 22px}
+.privacy-home{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 18px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--bg-elev);color:var(--text);font-size:13px;font-weight:700;line-height:1.3;text-decoration:none;box-shadow:var(--shadow-sm);transition:background .18s,border-color .18s,color .18s}
+.privacy-home svg{color:var(--accent);flex:none}
+.privacy-home:hover{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+.privacy-home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+<link href="../cache-recovery.css?v=387f58710257" rel="stylesheet"/>
+<style>.about-copy{max-width:850px;margin:auto;text-align:left;padding:16px 24px}.about-copy h3{font-size:20px;margin:0 0 15px}.about-copy p,.about-extra p{font-size:15px;line-height:1.75;margin:0 0 14px}.about-extra{margin:0 24px 24px;padding:18px;border:1px solid var(--line);border-radius:12px}.about-extra a{color:var(--accent)}</style>
+<link rel="stylesheet" href="/about/about.css?v=41880dc2bcb8">
+<link rel="stylesheet" href="/site-scrollbars.css?v=d6781013fcc8"></head>
+<body><header class="hero">
+<div class="container">
+<div class="hero-content">
+<div class="hero-brand"><div class="hero-logo"><img alt="" height="192" src="/favicon/web-app-manifest-192x192.png" width="192"/></div>
+<div class="hero-brand-copy"><h1 data-privacy-en="NBU Rate" data-privacy-uk="Курс НБУ">Курс НБУ</h1></div></div>
+<p class="hero-subtitle" data-privacy-en="Official exchange rates, converter and history since 2003" data-privacy-uk="Офіційні курси валют, конвертер та історія з 2003 року">Офіційні курси валют, конвертер та історія з 2003 року</p>
+
+</div>
+<button aria-expanded="false" aria-label="Налаштування" class="settings-btn" id="page-settings-open" title="Налаштування" type="button">
+<svg fill="currentColor" viewbox="0 0 24 24">
+<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path>
+</svg>
+</button>
+</div>
+</header>
+<div class="page"><div class="privacy-home-row"><a class="privacy-home" href="/"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg><span data-privacy-en="Home" data-privacy-uk="На головну">На головну</span></a></div>
+<main class="about-page"><section class="about-intro"><span class="about-kicker">NBU RATE / <span data-privacy-uk="ПРО ПРОЄКТ" data-privacy-en="ABOUT THE PROJECT">ПРО ПРОЄКТ</span></span><h1 data-privacy-uk="Про сайт" data-privacy-en="About the website">Про сайт</h1><p data-privacy-uk="Незалежний український фінансовий довідковий сервіс. Курси валют, ринки й інструменти для щоденних розрахунків в одному місці." data-privacy-en="An independent Ukrainian financial reference service. Exchange rates, markets and everyday calculation tools in one place.">Незалежний український фінансовий довідковий сервіс. Курси валют, ринки й інструменти для щоденних розрахунків в одному місці.</p></section><div class="about-grid"><article class="nbu-about-feature"><span class="about-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 5-7"/></svg></span><h2 data-privacy-uk="Курси та аналітика" data-privacy-en="Rates and analytics">Курси та аналітика</h2><p data-privacy-uk="Офіційні курси НБУ, конвертер валют, історичні графіки та розрахунки." data-privacy-en="Official NBU rates, currency converter, historical charts and calculations.">Офіційні курси НБУ, конвертер валют, історичні графіки та розрахунки.</p></article><article class="nbu-about-feature"><span class="about-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6H3Zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18"/></svg></span><h2 data-privacy-uk="Банки та регіони" data-privacy-en="Banks and regions">Банки та регіони</h2><p data-privacy-uk="Порівняння банківських курсів і довідкові котирування. Місцеві джерела додаються поступово." data-privacy-en="Bank rate comparisons and reference quotes. Local sources are added gradually.">Порівняння банківських курсів і довідкові котирування. Місцеві джерела додаються поступово.</p></article><article class="nbu-about-feature"><span class="about-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 15h10"/></svg></span><h2 data-privacy-uk="Ринки та інструменти" data-privacy-en="Markets and tools">Ринки та інструменти</h2><p data-privacy-uk="Криптовалюти, акції, банери, віджети для сайтів і трансляцій та PWA." data-privacy-en="Crypto, stocks, banners, website and stream widgets, and PWA.">Криптовалюти, акції, банери, віджети для сайтів і трансляцій та PWA.</p></article><article class="nbu-about-feature"><span class="about-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg></span><h2 data-privacy-uk="Дані та обмеження" data-privacy-en="Data and limitations">Дані та обмеження</h2><p data-privacy-uk="Дані оновлюються автоматично через GitHub Actions. Не всі джерела доступні, а котирування можуть запізнюватися. Перевіряйте курс безпосередньо у банку." data-privacy-en="Data is updated automatically through GitHub Actions. Some sources are unavailable and quotes can be delayed. Verify rates directly with your bank.">Дані оновлюються автоматично через GitHub Actions. Не всі джерела доступні, а котирування можуть запізнюватися. Перевіряйте курс безпосередньо у банку.</p></article></div><section class="about-support"><span class="about-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.7 8.8-8.7a5.5 5.5 0 0 0 0-7.8Z"/></svg></span><h2 data-privacy-uk="Розвиток та підтримка" data-privacy-en="Development and support">Розвиток та підтримка</h2><p data-privacy-uk="Проєкт підтримує один розробник. Ваша підтримка допоможе продовжити дію домену, поліпшити збір даних і розвивати сервіс. NBU Rate не є банком, брокером чи криптобіржею і не проводить фінансових операцій." data-privacy-en="The project is maintained by one developer. Your support helps renew the domain, improve data collection and develop the service. NBU Rate is not a bank, broker or crypto exchange and does not execute transactions.">Проєкт підтримує один розробник. Ваша підтримка допоможе продовжити дію домену, поліпшити збір даних і розвивати сервіс. NBU Rate не є банком, брокером чи криптобіржею і не проводить фінансових операцій.</p><div class="about-actions"><a href="https://github.com/He-Trogati-Mne/NBU-Rate" target="_blank" rel="noopener noreferrer"><svg class="about-link-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><span data-privacy-uk="Код сайту" data-privacy-en="Website code">Код сайту</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a><a href="https://github.com/He-Trogati-Mne/nbu-rate-data" target="_blank" rel="noopener noreferrer"><svg class="about-link-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c0 2-3.6 4-8 4S4 7 4 5s3.6-4 8-4 8 2 8 4ZM4 5v14c0 2 3.6 4 8 4s8-2 8-4V5M4 12c0 2 3.6 4 8 4s8-2 8-4"/></svg><span data-privacy-uk="Відкриті дані" data-privacy-en="Open data">Відкриті дані</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a><a href="/developer/"><svg class="about-link-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span data-privacy-uk="Про розробника" data-privacy-en="About the developer">Про розробника</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a><a href="https://donatello.to/He_Trogati_Mne" target="_blank" rel="noopener noreferrer"><svg class="about-link-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.7 8.8-8.7a5.5 5.5 0 0 0 0-7.8Z"/></svg><span data-privacy-uk="Підтримати проєкт" data-privacy-en="Support the project">Підтримати проєкт</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></a></div></section></main></div>
+<div aria-hidden="true" class="page-modal" id="page-modal" inert=""><div aria-labelledby="page-modal-title" aria-modal="true" class="page-modal-panel" role="dialog"><div class="page-modal-head"><h2 id="page-modal-title">Налаштування</h2><button aria-label="Закрити" class="page-modal-close" id="page-settings-close" type="button">×</button></div><section class="page-settings-group"><h3>Мова сайту</h3><div class="page-segment" id="site-lang"><button data-value="uk" type="button">Українська</button><button data-value="en" type="button">English</button></div></section><section class="page-settings-group"><h3>Тема</h3><div class="page-segment" id="site-theme"><button data-value="light" type="button">Світла</button><button data-value="dark" type="button">Темна</button><button data-value="system" type="button">Системна</button><button data-value="custom" type="button">Власна</button></div><div hidden="" id="page-custom"><label>Фон <input data-color="bg" type="color" value="#1a1a1a"/></label><label>Текст <input data-color="text" type="color" value="#e8eaed"/></label><label>Акцент <input data-color="accent" type="color" value="#8ab4f8"/></label></div></section><p class="muted">Збережені налаштування діють на всьому сайті.</p><a class="page-settings-link" href="/?settings=1">Усі налаштування сайту <span aria-hidden="true">›</span></a>
+<div class="settings-group" id="nbu-cache-settings">
+<h3 class="settings-group-title"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6m4-6v6"></path></svg><span data-cache-en="Website cache" data-cache-uk="Кеш сайту">Кеш сайту</span></h3>
+<button class="nbu-cache-action" id="nbu-clear-cache" type="button"><span class="nbu-cache-icon"><svg viewbox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"></path></svg></span><span class="toggle-text"><span class="toggle-title" data-cache-en="Clear cache" data-cache-uk="Очистити кеш">Очистити кеш</span><span class="toggle-desc" data-cache-en="Remove cached rates and PWA files. Keep your settings." data-cache-uk="Видалити збережені курси та файли PWA. Налаштування залишаться.">Видалити збережені курси та файли PWA. Налаштування залишаться.</span></span><svg class="nbu-cache-chevron" viewbox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></svg></button>
+<button class="nbu-cache-action nbu-cache-deep" id="nbu-clear-deep" type="button"><span class="nbu-cache-icon"><svg viewbox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6m4-6v6"></path></svg></span><span class="toggle-text"><span class="toggle-title" data-cache-en="Deep cache cleanup" data-cache-uk="Екстра очищення кешу">Екстра очищення кешу</span><span class="toggle-desc" data-cache-en="Reset local settings, data and the site's service worker." data-cache-uk="Скинути локальні налаштування, дані та Service Worker сайту.">Скинути локальні налаштування, дані та Service Worker сайту.</span></span><svg class="nbu-cache-chevron" viewbox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></svg></button>
+<p aria-live="polite" hidden="" id="nbu-cache-status" role="status"></p>
+</div>
+</div></div>
+
+<script>(()=>{const translate=()=>{const en=NbuPage.lang()==='en';document.title=(en?'About the website':'Про сайт')+' — NBU Rate';document.querySelectorAll('[data-privacy-uk][data-privacy-en]').forEach(n=>n.textContent=en?n.dataset.privacyEn:n.dataset.privacyUk);};NbuPage.init();addEventListener('nbu-language-change',translate);translate();})();</script><script defer="" src="../cache-recovery.js?v=d1e7c41d6a4e"></script>
+
+
+</body></html>

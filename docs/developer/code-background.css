@@ -1,0 +1,41 @@
+/* Decorative code terminal: no video, images, canvas or external dependencies. */
+body::before,body::after{display:none!important;content:none!important}
+body{background:var(--bg);isolation:isolate}
+body>.wrap{position:relative;z-index:1;padding-bottom:40px}
+.dev-code-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,4vw,84px);padding:18px clamp(12px,2.6vw,56px);background:var(--bg);--code-ink:var(--accent,#7cb2ff);--code-opacity:.32;--code-glow:color-mix(in srgb,var(--code-ink) 15%,transparent)}
+:root[data-page-theme="light"] .dev-code-bg{--code-opacity:.30;--code-glow:color-mix(in srgb,var(--code-ink) 8%,transparent)}
+:root[data-a11y-cvd="true"] .dev-code-bg{--code-ink:var(--cvd-primary,var(--accent));--code-glow:transparent}
+.dev-code-column{position:relative;min-width:0;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent)}
+.dev-code-column pre{margin:0;white-space:pre;overflow:hidden;font:500 12px/1.75 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;letter-spacing:.025em;color:var(--code-ink);opacity:var(--code-opacity);text-shadow:0 0 5px var(--code-glow);font-variant-ligatures:none}
+.dev-code-column:nth-child(2){opacity:.8}
+.dev-code-bg .dev-code-cursor{display:inline-block;color:var(--code-ink);font-weight:800;animation:dev-code-blink 1.2s steps(1,end) infinite}
+@keyframes dev-code-blink{50%{opacity:0}}
+/* The terminal stays visible in the margins; readable content gets solid surfaces. */
+body>.wrap .panel{background:var(--panel);backdrop-filter:none}
+body>.wrap .hero{position:relative;isolation:isolate}
+body>.wrap .hero::before{content:"";position:absolute;inset:0 -12px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg) 78%,transparent) 75%,transparent);border-radius:18px}
+body>.wrap .top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+@media(max-width:1000px){.dev-code-bg{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.dev-code-column:nth-child(3){display:none}}
+@media(max-width:600px){.dev-code-bg{grid-template-columns:minmax(0,1fr);padding:8px;--code-opacity:.26}.dev-code-column:nth-child(2){display:none}.dev-code-column pre{font-size:11px}.dev-code-column:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){.dev-code-bg .dev-code-cursor{animation:none;opacity:1}}
+
+
+/* v85: balanced profile grid, same home button as the site. */
+body>.wrap .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+body>.wrap .top .back{grid-column:2;justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 18px;min-height:44px;border:1px solid var(--border,var(--line));border-radius:12px;background:var(--bg-elev,var(--panel));color:var(--text);font-size:13px;font-weight:700;line-height:1.3;text-decoration:none;box-shadow:var(--shadow-sm);white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+body>.wrap .top .back svg{width:20px;height:20px;color:var(--accent);flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+body>.wrap .top .back:hover{border-color:var(--accent);color:var(--accent)}
+body>.wrap .top .back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body>.wrap .top #page-settings-open{grid-column:3;justify-self:end}
+body>.wrap .layout{align-items:stretch;gap:18px}
+body>.wrap .layout .panel{min-width:0;box-sizing:border-box;margin:0;overflow-wrap:break-word}
+@media(min-width:801px){
+ body>.wrap .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'about social' 'projects support'}
+ body>.wrap .layout>.stack{display:contents}
+ body>.wrap .layout>.stack:first-child>.panel:first-child{grid-area:about}
+ body>.wrap .layout>.stack:first-child>.panel:nth-child(2){grid-area:projects}
+ body>.wrap .layout>.stack:nth-child(2)>.panel:first-child{grid-area:social}
+ body>.wrap .layout>.stack:nth-child(2)>.panel:nth-child(2){grid-area:support}
+}
+@media(max-width:800px){body>.wrap .layout{grid-template-columns:minmax(0,1fr);gap:14px}body>.wrap .layout>.stack{gap:14px}}
+@media(max-width:600px){body>.wrap .hero{text-align:center;justify-items:center;grid-template-columns:minmax(0,1fr);gap:16px}body>.wrap .hero .role{justify-content:center}body>.wrap .hero h1{overflow-wrap:anywhere}body>.wrap .hero .intro{margin-inline:auto}body>.wrap .hero::before{inset:0}body>.wrap .top{gap:5px}}
