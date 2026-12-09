@@ -208,9 +208,23 @@
 
         let currentLang = safeLS.getItem(LANG_KEY) || 'uk';
         let showPreciseRate = true;
-        let currentCurrency = 'USD';
-        let currentPeriod = 'MAX';
-        let currentCryptoPeriod = 'MAX';
+        let currentCurrency = 'USD', chartQuoteCurrency = 'UAH';
+        const CHART_PERIOD_KEY = 'nbu_site_chart_period_v1';
+        const CRYPTO_PERIOD_KEY = 'nbu_site_crypto_period_v1';
+        function readPeriod(key, allowed) {
+            const stored = safeLS.getItem(key);
+            return allowed.includes(stored) ? stored : 'MAX';
+        }
+        let currentPeriod = readPeriod(CHART_PERIOD_KEY, ['1D','5D','1M','1Y','5Y','MAX']);
+        let currentCryptoPeriod = readPeriod(CRYPTO_PERIOD_KEY, ['1D','5D','1M','1Y','MAX']);
+        function selectPeriod(period) {
+            currentPeriod = period;
+            safeLS.setItem(CHART_PERIOD_KEY, period);
+            $$('#period-switcher .period-btn').forEach(b=>{
+                const active=b.dataset.period===period;
+                b.classList.toggle('active',active); b.setAttribute('aria-pressed',String(active));
+            });
+        }
         let activeCryptoCoin = null;
         let activeCryptoModalPeriod = '1Y';
         let chartInstance = null;
@@ -230,6 +244,7 @@
         const bankMeta = {};
         let pickerTarget = null;
         let historyLoading = false;
+        let historyRetryAt = 0, lastPollStarted = 0, lastCryptoFetch = 0;
         let fullHistoryReady = false;
         const bankCarouselState = { current: 0, total: 0, autoplay: true, paused: false, timer: null };
 
@@ -554,7 +569,7 @@
                 toggle.addEventListener('change', () => {
                     showPreciseRate = toggle.checked; safeLS.setItem(PRECISE_KEY, showPreciseRate ? 'true' : 'false');
                     if (Object.keys(liveRates).length > 0) renderCards(liveRates);
-                    initBankCarousel(); convert();
+                    if(window.NbuHomeLite?.near('card-rates-card'))initBankCarousel(); convert();
                     if (Object.keys(historicalRates).length > 0) renderChart();
                     renderCryptoCards();
                     if ($('#crypto-chart-modal').classList.contains('visible')) renderCryptoModalChart();
@@ -579,12 +594,13 @@
             if ($('#crypto-chart-modal').classList.contains('visible')) renderCryptoModalChart();
             updateBankNamesForLanguage();
             fxTranslate();
+            syncChartPair();
         }
         function initLanguage() {
             $$('#lang-switch button').forEach(btn => {
                 btn.addEventListener('click', () => {
                     currentLang = btn.dataset.lang; safeLS.setItem(LANG_KEY, currentLang);
-                    applyTranslations(); renderChart(); renderCryptoCards(); initBankCarousel();
+                    applyTranslations(); renderChart(); renderCryptoCards(); if(window.NbuHomeLite?.near('card-rates-card')) initBankCarousel();
                 });
             });
         }
@@ -731,19 +747,20 @@
                 if (toRateDateIso(r.date) === iso && Number(r.rate) > 0) current[r.cc] = Number(r.rate);
             });
             mergeHistory(historicalRates, {[iso]:current});
-            latestDate = Object.keys(historicalRates).sort().pop() || '';
+            if (!latestDate || iso > latestDate) latestDate = iso;
         }
         async function refreshRecentHistoryIfNeeded() {
             const iso = toRateDateIso(liveDate);
             if (!iso) return;
             const previousDay = new Date(Date.parse(iso + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
             const prev = historicalRates[previousDay];
+            let changed = Object.values(liveRates).some(r=>toRateDateIso(r.date)===iso && Number(historicalRates[iso]?.[r.cc])!==Number(r.rate));
             if (!prev || Object.keys(liveRates).some(code => !(Number(prev[code]) > 0))) {
-                try { mergeHistory(historicalRates, await fetchRecentHistory()); }
+                try { const recent=await fetchRecentHistory(); changed=changed||Object.entries(recent).some(([d,r])=>Object.entries(r).some(([c,v])=>historicalRates[d]?.[c]!==v)); mergeHistory(historicalRates,recent); }
                 catch (e) { console.warn('NBU recent history unavailable:', e.message); }
             }
             mergeLiveIntoHistory();
-            if (fullHistoryReady) saveHistoryCache(historicalRates);
+            if (fullHistoryReady && changed) saveHistoryCache(historicalRates);
         }
 
         async function fetchRecentHistory() {
@@ -779,9 +796,13 @@
             await Promise.all(workers);
         }
 
+        function hasFullHistory(data) {
+            const cutoff=new Date(Date.now()-8*86400000).toISOString().slice(0,10);
+            return Object.keys(data||{}).some(d=>d<cutoff);
+        }
         async function loadHistoryNBU(silent = false) {
             const cached = loadHistoryCache();
-            if (cached && Object.keys(cached).length > 0) {
+            if (cached && hasFullHistory(cached)) {
                 historicalRates = mergeHistory(cached, historicalRates);
                 const dates = Object.keys(historicalRates).sort();
                 latestDate = dates[dates.length - 1];
@@ -796,7 +817,7 @@
                     const json = await res.json();
                     if ((json.formatVersion || 1) < HISTORY_FORMAT_VERSION) continue;
                     const data = json.data || {};
-                    if (Object.keys(data).length === 0) continue;
+                    if (!hasFullHistory(data)) continue;
                     historicalRates = mergeHistory(data, historicalRates);
                     saveHistoryCache(historicalRates);
                     const dates = Object.keys(historicalRates).sort();
@@ -815,12 +836,19 @@
             }, silent ? null : (done, total) => {
                 setStatus(t('status_loading_n', {n: done, total}), 'loading');
             });
-            saveHistoryCache(historicalRates);
             const dates = Object.keys(historicalRates).sort();
             latestDate = dates[dates.length - 1] || '';
+            if (!hasFullHistory(historicalRates)) throw new Error('Full history unavailable');
+            saveHistoryCache(historicalRates);
             fullHistoryReady = true;
         }
 
+        function needsFullHistory(){return !['1D','5D'].includes(currentPeriod) || window.NbuHomeLite?.near('fx-history-panel');}
+        function ensureFullHistory(){
+            if(fullHistoryReady || historyLoading || Date.now()<historyRetryAt)return;
+            historyLoading=true;
+            loadHistoryNBU(true).then(async()=>{await refreshRecentHistoryIfNeeded();renderCards(liveRates);updateLiveStatus();}).catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{historyLoading=false;renderChart();});
+        }
         async function loadAll() {
             if (initialLoadPromise) return initialLoadPromise;
             initialLoadPromise = loadAllInternal();
@@ -828,11 +856,12 @@
         }
         async function loadAllInternal() {
             const container = $('#current-rates');
+            lastPollStarted=Date.now();
             setStatus(t('status_loading'), 'loading');
 
             // Lower-page modules are independent of the converter; let the initial
             // screen paint first on slow phones without losing any functionality.
-            const loadSecondarySections = () => { loadCrypto(); initBankCarousel(); };
+            const loadSecondarySections = () => { if(document.hidden)return; loadCrypto(); if(window.NbuHomeLite?.near('card-rates-card')) initBankCarousel(); };
             if ('requestIdleCallback' in window) {
                 requestIdleCallback(loadSecondarySections, { timeout: 1300 });
             } else {
@@ -845,13 +874,6 @@
                 if (!liveSyncedAt) liveSyncedAt = dataTimestamp(saved?.timestamp);
                 if (isNewerNbu(stale, normalizeNbuSnapshot(Object.values(liveRates), liveUpdatedAt))) applyNbuSnapshot(stale);
                 if (Object.keys(liveRates).length > 0) {
-                    const cachedHistory = loadHistoryCache();
-                    if (cachedHistory && Object.keys(cachedHistory).length > 0) {
-                        historicalRates = cachedHistory;
-                        fullHistoryReady = true;
-                        const dates = Object.keys(historicalRates).sort();
-                        latestDate = dates[dates.length - 1];
-                    }
                     renderCards(liveRates);
                     initConverter(liveRates);
                     fxRefreshAll();
@@ -872,27 +894,13 @@
 
                 updateLiveStatus();
 
-                if (!fullHistoryReady) {
-                    if (!historyLoading) {
-                        historyLoading = true;
-                        loadHistoryNBU(true)
-                            .then(async () => {
-                                await refreshRecentHistoryIfNeeded();
-                                renderChart();
-                                fxUpdateHistoric();
-                                renderCards(liveRates);
-                                updateLiveStatus();
-                            })
-                            .catch(() => { renderChart(); })
-                            .finally(() => { historyLoading = false; });
-                    }
-                } else {
-                    renderChart();
-                    renderCards(liveRates);
-                }
+                renderChart();
+                if (needsFullHistory()) ensureFullHistory();
+
             } catch (err) {
                 updateLiveStatus();
-                if (Object.keys(liveRates).length > 0) return;
+                if (Object.keys(liveRates).length > 0) {renderChart();return;}
+                historyRetryAt=Date.now()+60000;renderChart();
                 liveFromCache = true; updateLiveStatus('error');
                 container.innerHTML = `<p style="color:var(--negative);grid-column:1/-1;text-align:center;padding:20px;">${t('status_error')}<br><small style="opacity:0.7;">${err.message}</small></p>`;
             }
@@ -928,6 +936,7 @@
             container.querySelectorAll('.rate-card').forEach(card => {
                 card.addEventListener('click', () => {
                     currentCurrency = card.dataset.currency;
+                    syncChartPair();
                     container.querySelectorAll('.rate-card').forEach(c => c.classList.remove('active'));
                     card.classList.add('active');
                     renderChart();
@@ -1194,7 +1203,7 @@
             }
 
             bankCarouselState.timer = setInterval(() => {
-                if (!bankCarouselState.paused) nextBank();
+                if (!document.hidden && window.NbuHomeLite?.near('card-rates-card') && !bankCarouselState.paused) nextBank();
             }, CAROUSEL_INTERVAL);
         }
 
@@ -1306,6 +1315,8 @@
 
         async function loadCrypto() {
             if (cryptoLoadPromise) return cryptoLoadPromise;
+            if (Date.now()-lastCryptoFetch<5*60*1000 && cryptoCoins.length) return;
+            lastCryptoFetch=Date.now();
             cryptoLoadPromise = refreshCrypto();
             try { return await cryptoLoadPromise; } finally { cryptoLoadPromise = null; }
         }
@@ -1387,7 +1398,7 @@
 
         function renderCryptoCards() {
             const grid = $('#crypto-grid');
-            if (!grid || cryptoCoins.length === 0) return;
+            if (!grid || cryptoCoins.length === 0 || !window.NbuHomeLite?.near('crypto-card')) return;
             let html = '';
             cryptoCoins.forEach(c => {
                 const ch = Number(c.change24h) || 0;
@@ -1611,11 +1622,47 @@
             args.inChartArea=!!a&&ev.x>=a.left&&ev.x<=a.right&&ev.y>=a.top&&ev.y<=a.bottom;
         }};
         let chartDates=[],chartLibraryPromise=null,chartLibrarySettled=false;
-        function loadChartLibrary(){if(chartLibraryPromise)return chartLibraryPromise;chartLibraryPromise=new Promise(resolve=>{const script=document.createElement('script');script.src='./chart.umd.min.js';script.async=true;const finish=()=>{chartLibrarySettled=true;if(typeof Chart?.register==='function')Chart.register(historicEventsPlugin);resolve();};script.onload=finish;script.onerror=finish;document.head.append(script);});return chartLibraryPromise;}
+        function loadChartLibrary(){if(chartLibraryPromise)return chartLibraryPromise;chartLibraryPromise=new Promise(resolve=>{const script=document.createElement('script');script.src='./chart.umd.min.js?v=e9b0f8751060';script.async=true;const finish=()=>{chartLibrarySettled=true;if(typeof Chart?.register==='function')Chart.register(historicEventsPlugin);resolve();};script.onload=finish;script.onerror=finish;document.head.append(script);});return chartLibraryPromise;}
         let chartRenderQueued=false,cryptoRenderQueued=false;
+        function chartPairValue(rates, base, quote) {
+            const a=base==='UAH'?1:Number(rates?.[base]), b=quote==='UAH'?1:Number(rates?.[quote]);
+            return a>0&&b>0&&Number.isFinite(a)&&Number.isFinite(b)?a/b:null;
+        }
+        function syncChartPair(){
+            const base=$('#home-chart-base'),quote=$('#home-chart-quote');
+            if(!base||!quote)return;
+            if(currentCurrency===chartQuoteCurrency){chartQuoteCurrency='UAH';}
+            base.value=currentCurrency;quote.value=chartQuoteCurrency;
+            for(const option of quote.options)option.disabled=option.value===currentCurrency;
+            $$('#current-rates .rate-card').forEach(c=>c.classList.toggle('active',c.dataset.currency===currentCurrency));
+            for (const select of [base,quote]) {
+                const trigger=document.getElementById(select.id+'-visual');
+                if(!trigger)continue;
+                const code=select.value;
+                const value=trigger.querySelector('.chart-currency-value');
+                value.replaceChildren();
+                const flag=pickerFlag(code);
+                if(flag)value.append(flag);
+                const label=document.createElement('span');label.className='code';label.textContent=code;value.append(label);
+                trigger.title=currencyName(code);
+            }
+        }
+        function initChartPair(){
+            const base=$('#home-chart-base'),quote=$('#home-chart-quote');if(!base||!quote)return;
+            base.replaceChildren(...CURRENCIES.map(c=>new Option(c,c)));
+            base.addEventListener('change',()=>{currentCurrency=base.value;syncChartPair();renderChart();});
+            quote.addEventListener('change',()=>{chartQuoteCurrency=quote.value;syncChartPair();renderChart();});
+            for(const select of [base,quote]){
+                const button=document.createElement('button');button.type='button';button.id=select.id+'-visual';button.className='chart-currency-trigger';
+                button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-labelledby',select.id+'-label '+select.id+'-visual-value');
+                button.innerHTML='<span class="chart-currency-value" id="'+select.id+'-visual-value"></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+                button.addEventListener('click',()=>openPicker(select.id));select.after(button);select.hidden=true;
+            }
+            syncChartPair();
+        }
         function renderChart() {
-            if(!chartLibrarySettled){if(!chartRenderQueued){chartRenderQueued=true;loadChartLibrary().then(()=>{chartRenderQueued=false;renderChart();});}return;}
             const container = $('#chart-container'); if (!container) return;
+            if (needsFullHistory() && Object.keys(liveRates).length && !fullHistoryReady && !historyLoading) ensureFullHistory();
             fxUpdateHistoric();
             let cv = container.querySelector('#rateChart');
             if (!cv) { container.innerHTML = '<canvas id="rateChart"></canvas>'; cv = container.querySelector('#rateChart'); }
@@ -1630,9 +1677,22 @@
             const textMuted = styles.getPropertyValue('--text-muted').trim() || '#5a6472';
             const borderCol = styles.getPropertyValue('--border').trim() || '#e1e5ea';
 
+            const waitingForFull = !['1D','5D'].includes(currentPeriod) && !fullHistoryReady;
+            if (waitingForFull || (!Object.keys(historicalRates).length && initialLoadPromise)) {
+                if (chartInstance) { chartInstance.destroy(); chartInstance=null; }
+                chartDates=[];
+                cv.style.visibility='hidden';
+                const failed=waitingForFull && Date.now()<historyRetryAt;
+                chartNotice.textContent=failed ? (currentLang==='en'?'Full history unavailable. Retry later or choose a shorter period.':'Повна історія недоступна. Спробуйте пізніше або виберіть коротший період.') : (currentLang==='en'?'Loading selected period…':'Завантаження вибраного періоду…');
+                chartNotice.classList.add('visible');
+                container.setAttribute('aria-busy',String(!failed));
+                return;
+            }
+            cv.style.visibility='';container.setAttribute('aria-busy','false');
+            if(!chartLibrarySettled){if(!chartRenderQueued){chartRenderQueued=true;loadChartLibrary().then(()=>{chartRenderQueued=false;renderChart();});}return;}
             const allDatesForPeriod = getFilteredData(currentPeriod);
             const points = allDatesForPeriod
-                .map(d => ({ date: d, value: historicalRates[d]?.[currentCurrency] }))
+                .map(d => ({ date: d, value: chartPairValue(historicalRates[d],currentCurrency,chartQuoteCurrency) }))
                 .filter(p => p.value != null && typeof p.value === 'number' && p.value > 0);
 
             if (points.length < 2) {
@@ -1658,18 +1718,28 @@
             const color = chartAccessibleColor(CHART_COLORS[currentCurrency] || '#1a73e8');
             const gradient = ctx.createLinearGradient(0, 0, 0, cv.height);
             gradient.addColorStop(0, hexToRgba(color, 0.28)); gradient.addColorStop(1, hexToRgba(color, 0));
-            const dec = currentDecimals();
+            const dec = chartQuoteCurrency==='UAH'?currentDecimals():Math.max(4,currentDecimals());
 
             if (chartInstance && chartInstance.data && chartInstance.data.datasets.length) {
+                const existing=chartInstance.data.datasets[0];
+                const unchanged=existing.label===`${currentCurrency} / ${chartQuoteCurrency}` && existing.borderColor===color &&
+                    chartInstance._nbuAppearance===`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}` &&
+                    existing.data.length===data.length && existing.data.every((v,i)=>v===data[i] && chartInstance._nbuDates?.[i]===chartDates[i]);
+                if(unchanged)return;
+                chartInstance._nbuAppearance=`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}`;
+                chartInstance._nbuDates=chartDates;
+                if(chartInstance.options.scales?.y?.ticks)chartInstance.options.scales.y.ticks.color=textMuted;
+                if(chartInstance.options.scales?.x?.ticks)chartInstance.options.scales.x.ticks.color=textMuted;
+                if(chartInstance.options.scales?.y?.grid)chartInstance.options.scales.y.grid.color=borderCol;
                 chartInstance.data.labels = labels;
                 chartInstance.data.datasets[0].data = data;
-                chartInstance.data.datasets[0].label = `${currentCurrency} / UAH`;
+                chartInstance.data.datasets[0].label = `${currentCurrency} / ${chartQuoteCurrency}`;
                 chartInstance.data.datasets[0].borderColor = color;
                 chartInstance.data.datasets[0].backgroundColor = gradient;
                 chartInstance.data.datasets[0].pointHoverBackgroundColor = color;
                 chartInstance.options.plugins.tooltip.callbacks.title = items => formatDate(points[items[0]?.dataIndex]?.date);
-                chartInstance.options.scales.y.ticks.callback = (v) => v.toFixed(dec) + ' ' + window.nbuUAHText;
-                chartInstance.options.plugins.tooltip.callbacks.label = (c) => `${c.parsed.y.toFixed(dec)} ${window.nbuUAHText}`;
+                chartInstance.options.scales.y.ticks.callback = (v) => v.toFixed(dec) + ' ' + (chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency);
+                chartInstance.options.plugins.tooltip.callbacks.label = (c) => `${c.parsed.y.toFixed(dec)} ${(chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency)}`;
                 chartInstance.update('none');
                 return;
             }
@@ -1677,45 +1747,58 @@
             chartInstance = new Chart(ctx, {
                 type: 'line',
                 plugins: [nbuPointerPlugin],
-                data: { labels, datasets: [{ label: `${currentCurrency} / UAH`, data, borderColor: color, backgroundColor: gradient, tension: 0.35, fill: true, pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: color, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3, borderWidth: 2.5 }] },
-                options: { responsive: true, maintainAspectRatio: false, onClick: fxChartSelect, animation: false, interaction: { mode: 'index', axis: 'x', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.85)', padding: 12, cornerRadius: 10, displayColors: false, callbacks: { title: items => formatDate(points[items[0]?.dataIndex]?.date), label: (c) => `${c.parsed.y.toFixed(dec)} ${window.nbuUAHText}` } } }, scales: { y: { beginAtZero: false, grid: { color: borderCol, drawTicks: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, padding: 8, callback: (v) => v.toFixed(dec) + ' ' + window.nbuUAHText } }, x: { grid: { display: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, maxTicksLimit: 8, padding: 6 } } } }
+                data: { labels, datasets: [{ label: `${currentCurrency} / ${chartQuoteCurrency}`, data, borderColor: color, backgroundColor: gradient, tension: 0.35, fill: true, pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: color, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3, borderWidth: 2.5 }] },
+                options: { responsive: true, maintainAspectRatio: false, devicePixelRatio: Math.min(window.devicePixelRatio||1, 2), onClick: fxChartSelect, animation: false, interaction: { mode: 'index', axis: 'x', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.85)', padding: 12, cornerRadius: 10, displayColors: false, callbacks: { title: items => formatDate(points[items[0]?.dataIndex]?.date), label: (c) => `${c.parsed.y.toFixed(dec)} ${(chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency)}` } } }, scales: { y: { beginAtZero: false, grid: { color: borderCol, drawTicks: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, padding: 8, callback: (v) => v.toFixed(dec) + ' ' + (chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency) } }, x: { grid: { display: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, maxTicksLimit: 8, padding: 6 } } } }
             });
+            chartInstance._nbuAppearance=`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}`;
+            chartInstance._nbuDates=chartDates;
         }
 
         function openPicker(target) {
-            pickerTarget = target; $('#picker-title').textContent = t(target === 'from' ? 'picker_title_from' : 'picker_title_to');
+            pickerTarget = target;
+            const chartSelect=target.startsWith('home-chart-')?document.getElementById(target):null;
+            $('#picker-title').textContent = chartSelect ? document.getElementById(target+'-label').textContent : t(target === 'from' ? 'picker_title_from' : 'picker_title_to');
             renderPickerList(''); $('#picker-modal').classList.add('visible'); $('#picker-search').value = '';
             setTimeout(() => $('#picker-search').focus(), 200);
         }
         function renderPickerList(query) {
             const list = $('#picker-list'); const q = query.trim().toLowerCase();
-            const options = [{ code: 'UAH', name: currencyName('UAH') }, ...CURRENCIES.map(c => ({ code: c, name: currencyName(c) }))];
+            const chartSelect=pickerTarget?.startsWith('home-chart-')?document.getElementById(pickerTarget):null;
+            const options = (chartSelect ? [...chartSelect.options].filter(o=>!o.disabled).map(o=>o.value) : ['UAH',...CURRENCIES]).map(c=>({code:c,name:currencyName(c)}));
             const filtered = options.filter(opt => !q || opt.code.toLowerCase().includes(q) || opt.name.toLowerCase().includes(q));
             list.innerHTML = filtered.map(opt => {
                 let flag;
                 if (opt.code in METAL_COLORS) flag = `<span class="flag-metal-wrap" style="width:32px;height:22px;background:${METAL_COLORS[opt.code]};"></span>`;
                 else { const url = flagUrl(opt.code); flag = url ? `<img class="rate-flag" src="${url}" alt="" width="26" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ''; }
-                return `<div class="picker-item" data-value="${opt.code}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:background-color 0.15s;">${flag}<span style="font-weight:800;font-family:ui-monospace,monospace;font-size:14px;color:var(--accent);min-width:46px;">${opt.code}</span><span style="font-size:14px;color:var(--text-muted);">${opt.name}</span></div>`;
+                return `<button type="button" class="picker-item" data-value="${opt.code}" aria-pressed="${chartSelect?chartSelect.value===opt.code:$('#conv-'+pickerTarget+'-picker')?.dataset.value===opt.code}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:background-color 0.15s;">${flag}<span style="font-weight:800;font-family:ui-monospace,monospace;font-size:14px;color:var(--accent);min-width:46px;">${opt.code}</span><span style="font-size:14px;color:var(--text-muted);">${opt.name}</span></button>`;
             }).join('');
             list.querySelectorAll('.picker-item').forEach(el => {
                 el.addEventListener('mouseenter', () => el.style.background = 'var(--hover)');
                 el.addEventListener('mouseleave', () => el.style.background = '');
-                el.addEventListener('click', () => { setPickerValue(pickerTarget, el.dataset.value); $('#picker-modal').classList.remove('visible'); convert(); });
+                el.addEventListener('click', () => {
+                    if(chartSelect){chartSelect.value=el.dataset.value;chartSelect.dispatchEvent(new Event('change',{bubbles:true}));}
+                    else{setPickerValue(pickerTarget,el.dataset.value);convert();}
+                    $('#picker-modal').classList.remove('visible');
+                    if(chartSelect)document.getElementById(chartSelect.id+'-visual')?.focus();
+                });
             });
+        }
+        // Share the exact same flag elements between the converter and chart selectors.
+        function pickerFlag(code) {
+            if (code in METAL_COLORS) {
+                const flag=document.createElement('span'); flag.className='flag-metal-wrap';
+                flag.style.cssText=`width:28px;height:20px;background:${METAL_COLORS[code]};`;
+                flag.setAttribute('aria-hidden','true'); return flag;
+            }
+            const url=flagUrl(code); if(!url)return null;
+            const img=document.createElement('img'); img.className='flag-mini'; img.src=url;
+            img.alt=''; img.width=28; img.height=20; img.decoding='async';
+            img.onerror=function(){this.style.display='none';}; return img;
         }
         function setPickerValue(target, code) {
             const picker = $(`#conv-${target}-picker`); picker.dataset.value = code; picker.querySelector('.code').textContent = code;
             picker.querySelectorAll('img.flag-mini, span.flag-metal-wrap').forEach(n => n.remove());
-            if (code in METAL_COLORS) {
-                const s = document.createElement('span'); s.className = 'flag-metal-wrap'; s.style.cssText = `width:28px;height:20px;background:${METAL_COLORS[code]};`; picker.insertBefore(s, picker.firstChild);
-            } else {
-                const url = flagUrl(code);
-                if (url) {
-                    const img = document.createElement('img'); img.className = 'flag-mini'; img.src = url;
-                    img.width = 28; img.height = 20; img.loading = 'lazy'; img.decoding = 'async';
-                    img.onerror = function() { this.style.display = 'none'; }; picker.insertBefore(img, picker.firstChild);
-                }
-            }
+            const flag=pickerFlag(code); if(flag)picker.prepend(flag);
         }
         function convert() {
             const from = $('#conv-from-picker').dataset.value, to = $('#conv-to-picker').dataset.value;
@@ -1724,7 +1807,7 @@
             fxSyncUrl();
             const rateFrom = rateOf(from), rateTo = rateOf(to);
             if (!rateFrom || !rateTo) { $('#conv-result').textContent = '—'; $('#conv-detail').textContent = t('no_data'); return; }
-            const dec = currentDecimals(); const result = (amount * rateFrom) / rateTo * (1 - fxFee());
+            const dec = currentDecimals(); const result = (amount * rateFrom) / rateTo / (1 + fxFee());
             $('#conv-to').value = result.toFixed(dec); $('#conv-result').textContent = `${formatNumber(amount, 2)} ${from} = ${formatNumber(result, dec)} ${to}`;
             let detail = '';
             if (from !== 'UAH' && to !== 'UAH') detail = `1 ${from} = ${(rateFrom / rateTo).toFixed(dec)} ${to} · 1 ${to} = ${(rateTo / rateFrom).toFixed(dec)} ${from}`;
@@ -1753,14 +1836,14 @@
         // All financial data is read from the same NBU, bank and crypto sources as the original page.
         const FX_LABELS = {
             uk: {
-                quick:'Швидко',fee:'Додаткова комісія (вручну)',feeHint:'Для обміну та банківського розрахунку',
+                quick:'Швидко',fee:'Додаткова комісія (вручну)',feeHint:'Комісія входить у введену суму; курс НБУ не змінюється.',bankFee:'Комісія банку (вручну)',
                 multititle:'Одразу в кількох валютах',multihelp:'Курс НБУ · USDT — спотовий орієнтир, не P2P',share:'↗ Поділитися розрахунком',
                 whatif:'А що, якби купили тоді?',whatifhelp:'Виберіть дату або натисніть на графік. Оцінка за НБУ, без комісій та інфляції.',histdate:'Дата покупки',histamount:'Початково, ₴',histcurrency:'Валюта',
                 banktitle:'Порівняння курсів банків',bankhelp:'Найкраща купівля банком — найвища; найкращий продаж банком — найнижчий. Лише доступні котирування.',currency:'Валюта',
                 bankcalc:'Калькулятор за картковим курсом',buycurrency:'Купити валюту',sellcurrency:'Продати валюту',bank:'Банк',bankamount:'Сума у валюті',bankresulttitle:'Разом у гривнях',
                 spread:'Спред: НБУ, банки та USDT',p2p:'P2P USDT/UAH — введіть реальну пропозицію для порівняння:',
                 tools:'Зручні інструменти',installtitle:'Встановити як застосунок',installhelp:'Швидкий доступ із головного екрана телефона',installbtn:'Встановити застосунок',
-                alerttitle:'Сповіщення про курс',alerthelp:'Перевірка лише поки вкладка відкрита',above:'Вище або =',below:'Нижче або =',setalert:'Увімкнути',clearalert:'Видалити',
+                alerttitle:'Сповіщення про курс',alerthelp:'Сповіщення браузера працюють лише у відкритій вкладці',telegramAlertTitle:'Сповіщення в Telegram',telegramAlertOpen:'Відкрити бота',telegramAlertHelp:'Бот NBU Rate може надсилати сповіщення про курс навіть тоді, коли сайт закритий.',above:'Вище або =',below:'Нижче або =',setalert:'Увімкнути',clearalert:'Видалити',
                 extensionlabel:'Розширення для браузера',extensiontitle:'Курс НБУ завжди під рукою',extensionhelp:'Перевіряйте курси, не відкриваючи сайт. Праворуч — схематичне прев’ю.',
                 loading:'Завантаження курсів…',missing:'Дані поки недоступні',initial:'Початок',now:'Зараз',change:'Зміна',bought:'Куплено валюти',lastQuote:'Найближчий доступний курс на',
                 bestbuy:'Банк купує',bestsell:'Банк продає',bankname:'Банк',best:'Найкращий',
@@ -1774,14 +1857,14 @@
                 evFixed:'Фіксація курсу НБУ',evRevalue:'Зміна офіційного курсу',evFlex:'Керована гнучкість'
             },
             en: {
-                quick:'Quick amounts',fee:'Extra fee (manual)',feeHint:'Applied to estimates and bank calculations',
+                quick:'Quick amounts',fee:'Extra fee (manual)',feeHint:'The entered amount includes the fee; the NBU rate is unchanged.',bankFee:'Bank fee (manual)',
                 multititle:'Multiple currencies at once',multihelp:'NBU reference · USDT spot proxy, not P2P',share:'↗ Share calculation',
                 whatif:'What if you had bought back then?',whatifhelp:'Choose a date or click the chart. NBU estimates, excluding fees and inflation.',histdate:'Purchase date',histamount:'Initial amount, ₴',histcurrency:'Currency',
                 banktitle:'Compare bank exchange rates',bankhelp:'Best bank buy is highest; best bank sell is lowest. Available quotes only.',currency:'Currency',
                 bankcalc:'Card exchange calculator',buycurrency:'Buy currency',sellcurrency:'Sell currency',bank:'Bank',bankamount:'Currency amount',bankresulttitle:'Total in hryvnia',
                 spread:'Spread: NBU, banks & USDT',p2p:'P2P USDT/UAH — enter an observed offer to compare:',
                 tools:'Useful tools',installtitle:'Install as an app',installhelp:'Open from your phone’s home screen',installbtn:'Install app',
-                alerttitle:'Rate alerts',alerthelp:'Only checked while the tab is open',above:'At or above',below:'At or below',setalert:'Enable',clearalert:'Clear',
+                alerttitle:'Rate alerts',alerthelp:'Browser alerts work only while the tab is open',telegramAlertTitle:'Telegram alerts',telegramAlertOpen:'Open bot',telegramAlertHelp:'The NBU Rate bot can send exchange rate alerts even when the website is closed.',above:'At or above',below:'At or below',setalert:'Enable',clearalert:'Clear',
                 extensionlabel:'Browser extensions',extensiontitle:'NBU Rate at your fingertips',extensionhelp:'See rates without opening the site. Right: schematic preview.',
                 loading:'Loading rates…',missing:'Data unavailable',initial:'Initially',now:'Today',change:'Change',bought:'Currency acquired',lastQuote:'Closest available quote on',
                 bestbuy:'Bank buys',bestsell:'Bank sells',bankname:'Bank',best:'Best',
@@ -1815,6 +1898,7 @@
             return code === 'USDT' ? cryptoIcon('USDT') : flagHtml(code, 'fx-rate-flag');
         }
         const fxRate = code => code === 'UAH' ? 1 : Number(liveRates[code]?.rate) || 0;
+        window.NbuExtensionPreviewData=()=>({nbu:Object.fromEntries(Object.entries(liveRates).map(([c,r])=>[c,r.rate])),privat:fxBankData.privat||null,mono:fxBankData.mono||null,date:Object.values(liveRates)[0]?.date||null,timestamps:{nbu:liveUpdatedAt,privat:bankMeta.privat?.updatedAt,mono:bankMeta.mono?.updatedAt},precise:showPreciseRate});
         const fxUsdt = () => {
             const usd = fxRate('USD'), quote = Number(cryptoDataMap.USDT?.price);
             return usd > 0 && quote > 0 ? usd * quote : 0;
@@ -1831,7 +1915,7 @@
             const targets = ['UAH','USD','EUR','PLN','GBP','USDT'].filter(code => code !== from).slice(0,5);
             node.innerHTML = targets.map(code => {
                 const r = fxCurrencySource(code);
-                const value = source > 0 && r > 0 ? amount * source / r * (1 - fxFee()) : NaN;
+                const value = source > 0 && r > 0 ? amount * source / r / (1 + fxFee()) : NaN;
                 return `<div class="fx-list-item"><span class="fx-symbol"><span class="fx-flag">${fxMultiIcon(code)}</span>${code}</span><span class="fx-num">${fxNum(value,code === 'USDT' ? 3 : 2)}</span></div>`;
             }).join('');
         }
@@ -1893,8 +1977,7 @@
             el.innerHTML=FX_EVENTS.map(e=>`<button class="fx-event" type="button" data-fx-date="${e.date}" title="${e.date}">${e.date.slice(0,4)} · ${fxT(e.key)}</button>`).join('');
             el.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
                 $('#fx-hdate').value=btn.dataset.fxDate;
-                currentPeriod='MAX';
-                $$('#period-switcher .period-btn').forEach(b=>b.classList.toggle('active',b.dataset.period==='MAX'));
+                selectPeriod('MAX');
                 renderChart();fxUpdateHistoric();
             }));
         }
@@ -1902,7 +1985,8 @@
             return Object.keys(historicalRates).sort().filter(d=>Number(historicalRates[d]?.[currency])>0).map(d=>({date:d,rate:Number(historicalRates[d][currency])}));
         }
         function fxUpdateHistoric() {
-            const dest=$('#fx-history-result'); if(!dest)return;
+            const dest=$('#fx-history-result'); if(!dest || !window.NbuHomeLite?.opened('fx-history-panel'))return;
+            if(!fullHistoryReady){dest.textContent=currentLang==='en'?'Loading historical rates…':'Завантаження історичних курсів…';return;}
             const code=$('#fx-hcurrency').value, amount=Math.max(0,Number($('#fx-hamount').value)||0);
             const available=fxHistoryPoints(code);
             const today=fxRate(code);
@@ -1939,7 +2023,7 @@
             }).filter(Boolean);
         }
         function fxDrawBanks() {
-            const wrap=$('#fx-bank-comparison'); if(!wrap)return;
+            const wrap=$('#fx-bank-comparison'); if(!wrap || !window.NbuHomeLite?.opened('card-rates-card'))return;
             const rows=fxBankQuotes();
             const buys=rows.filter(r=>r.buy!=null).map(r=>r.buy), sells=rows.filter(r=>r.sell!=null).map(r=>r.sell);
             const maxBuy=buys.length?Math.max(...buys):null, minSell=sells.length?Math.min(...sells):null;
@@ -1964,7 +2048,7 @@
             const dest=$('#fx-bank-result');if(!dest)return;
             const code=$('#fx-bank-currency').value, id=$('#fx-bank-select').value;
             const value=fxValidBankQuote(fxBankData[id]?.[code]?.[fxBankMode==='buy'?'sell':'buy']);
-            const amt=Math.max(0,Number($('#fx-bank-amount').value)||0), fee=fxFee();
+            const amt=Math.max(0,Number($('#fx-bank-amount').value)||0), fee=Number($('#fx-bank-fee')?.value || 0)/100;
             const total=value==null?NaN:amt*value*(fxBankMode==='buy'?(1+fee):(1-fee));
             dest.textContent=Number.isFinite(total)?fxNum(total)+' ₴':'—';
             $('#fx-bank-formula').textContent=value==null?fxT('noBank'):`${fxNum(amt)} ${code} × ${fxNum(value,4)} ₴ ${fee?'· '+fxT('feeApplied')+' '+fxNum(fee*100,1)+'%':''}`;
@@ -2057,9 +2141,11 @@
             if (navigator.onLine === false) { liveFromCache = true; updateLiveStatus('error'); return; }
             if (document.hidden || initialLoadPromise) return;
             if (pollPromise) return pollPromise;
+            if (!force && Date.now()-lastPollStarted<5*60*1000) return;
+            lastPollStarted=Date.now();
             pollPromise = (async () => {
                 const secondary = [loadCrypto()];
-                if (force || Date.now() - lastBankPoll >= BANK_POLL_INTERVAL) secondary.push(initBankCarousel());
+                if (window.NbuHomeLite?.near('card-rates-card') && (force || Date.now() - lastBankPoll >= BANK_POLL_INTERVAL)) secondary.push(initBankCarousel());
                 try {
                     updateLiveStatus('loading');
                     await loadLiveRates('nbu');
@@ -2203,9 +2289,14 @@
         function fxInit() {
             fxRestoreUrl();
             const fee=Number(safeLS.getItem(FX_FEE_KEY));
-            if(Number.isFinite(fee) && fee>=0 && fee<=3)$('#fx-fee').value=fee;
+            if(Number.isFinite(fee) && fee>=0 && fee<=200)$('#fx-fee').value=fee;
             $('#fx-fee-value').textContent=fxNum(Number($('#fx-fee').value),1)+'%';
+            const convFee=$('#fx-fee');
+            const syncFeeChips=(attr,value)=>$$('['+attr+']').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.getAttribute(attr))===Number(value))));
+            syncFeeChips('data-conv-fee',convFee.value);
+            $$('[data-conv-fee]').forEach(b=>b.addEventListener('click',()=>{convFee.value=b.dataset.convFee;convFee.dispatchEvent(new Event('input',{bubbles:true}));}));
             $('#fx-fee').addEventListener('input',()=>{
+                syncFeeChips('data-conv-fee',convFee.value);
                 $('#fx-fee-value').textContent=fxNum(Number($('#fx-fee').value),1)+'%';
                 safeLS.setItem(FX_FEE_KEY,$('#fx-fee').value);
                 convert();fxUpdateMulti();fxBankCalc();
@@ -2223,6 +2314,7 @@
             $('#fx-bank-currency').addEventListener('change',fxDrawBanks);
             $('#fx-bank-select').addEventListener('change',fxBankCalc);
             $('#fx-bank-amount').addEventListener('input',fxBankCalc);
+            const bankFee=$('#fx-bank-fee');const savedBankFee=safeLS.getItem('nbu_site_bank_fee_v1');if(['0','1','2','3','4'].includes(savedBankFee))bankFee.value=savedBankFee;syncFeeChips('data-bank-fee',bankFee.value);$$('[data-bank-fee]').forEach(b=>b.addEventListener('click',()=>{bankFee.value=b.dataset.bankFee;bankFee.dispatchEvent(new Event('change',{bubbles:true}));}));bankFee.addEventListener('change',()=>{syncFeeChips('data-bank-fee',bankFee.value);safeLS.setItem('nbu_site_bank_fee_v1',bankFee.value);fxBankCalc();});
             $$('#fx-mode-switch button').forEach(b=>b.addEventListener('click',()=>{
                 fxBankMode=b.dataset.mode;
                 $$('#fx-mode-switch button').forEach(x=>x.classList.toggle('active',x===b));
@@ -2274,21 +2366,21 @@
             if(!chart?.scales?.x)return;
             const dates=chartDates;
             const idx=Math.max(0,Math.min(dates.length-1,Math.round(chart.scales.x.getValueForPixel(event.x))));
-            if(dates[idx]){$('#fx-hdate').value=dates[idx];$('#fx-hcurrency').value=currentCurrency;fxUpdateHistoric();chart.draw();}
+            if(dates[idx]){$('#fx-hdate').value=dates[idx];if([...$('#fx-hcurrency').options].some(o=>o.value===currentCurrency))$('#fx-hcurrency').value=currentCurrency;fxUpdateHistoric();chart.draw();}
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
             // The deferred Chart.js script has finished before DOMContentLoaded.
             // If it could not load, the existing canvas fallback handles the charts.
             // Chart.js is requested only after a chart is needed.
-            initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit();
+            initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit(); initChartPair();
 
             $$('#period-switcher .period-btn').forEach(btn => {
-                btn.addEventListener('click', () => { $$('#period-switcher .period-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentPeriod = btn.dataset.period; renderChart(); });
+                btn.addEventListener('click', () => { selectPeriod(btn.dataset.period); renderChart(); });
             });
 
             $$('#crypto-period-switcher .period-btn').forEach(btn => {
-                btn.addEventListener('click', () => { $$('#crypto-period-switcher .period-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentCryptoPeriod = btn.dataset.period; renderCryptoCards(); });
+                btn.addEventListener('click', () => { $$('#crypto-period-switcher .period-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentCryptoPeriod = btn.dataset.period; safeLS.setItem(CRYPTO_PERIOD_KEY,currentCryptoPeriod); renderCryptoCards(); });
             });
 
             $$('#crypto-modal-period-switcher .period-btn').forEach(btn => {
@@ -2317,7 +2409,9 @@
                     closeSettings();
                     $('#picker-modal').classList.remove('visible');
                     $('#card-chart-modal').classList.remove('visible');
+                    if(cardChartInstance){cardChartInstance.destroy();cardChartInstance=null;}
                     $('#crypto-chart-modal').classList.remove('visible');
+                    if(cryptoChartInstance){cryptoChartInstance.destroy();cryptoChartInstance=null;}
                 }
             });
 
@@ -2358,6 +2452,13 @@
             });
 
             setupBankCarouselEvents();
+            selectPeriod(currentPeriod);
+            const initialNotice=$('#chart-container .fx-chart-notice');
+            if(initialNotice)initialNotice.textContent=currentLang==='en'?'Loading selected period…':'Завантаження вибраного періоду…';
+            $$('#crypto-period-switcher .period-btn').forEach(b=>b.classList.toggle('active',b.dataset.period===currentCryptoPeriod));
+            window.NbuHomeLite?.watch('card-rates-card',()=>{if(!lastBankPoll || Date.now()-lastBankPoll>=BANK_POLL_INTERVAL)initBankCarousel();});
+            window.NbuHomeLite?.watch('crypto-card',()=>{renderCryptoCards();loadCrypto();});
+            window.NbuHomeLite?.watch('fx-history-panel',()=>{if(Object.keys(liveRates).length){ensureFullHistory();fxUpdateHistoric();}});
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             await loadAll();
         });
