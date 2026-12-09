@@ -1,0 +1,1 @@
+html{width:100%;height:100%;overflow:hidden}body.popup{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important}body.popup #open-settings:disabled{opacity:.6;cursor:default}body.popup .header-actions a{cursor:default}body.popup [hidden]{display:none!important}
