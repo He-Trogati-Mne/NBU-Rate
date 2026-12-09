@@ -2,3 +2,5 @@
 @media(max-width:480px){.settlement-heading{justify-content:center;text-align:center}.settlement-filters{max-width:none}.settlement-filters button{padding:7px 4px;font-size:11px}.settlement-list{grid-template-columns:repeat(2,minmax(0,1fr))}.settlement-list button{font-size:12px;padding:8px;min-height:62px}}
 
 .city-list a{align-items:center;min-height:58px}.region-choice-label{display:flex;flex-direction:column;min-width:0;gap:3px;line-height:1.25}.region-choice-label small{font-size:10px;font-weight:500;opacity:.8;overflow-wrap:anywhere}.region-choice-label strong{overflow-wrap:anywhere}
+
+@media(max-width:680px){.settlement-panel .settlement-heading{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;text-align:center;gap:5px}.settlement-heading>div{width:100%;min-width:0}.settlement-heading #settlement-count{display:block;width:100%;text-align:center;line-height:1.4;margin:0}.settlement-heading #settlement-count:empty{display:none}}
