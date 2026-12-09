@@ -1,0 +1,1 @@
+(()=>{'use strict';const en=()=>document.documentElement.lang==='en';function translate(){document.querySelectorAll('[data-v87-uk]').forEach(e=>{const v=en()?e.dataset.v87En:e.dataset.v87Uk;if(e.textContent!==v)e.textContent=v});}translate();new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();

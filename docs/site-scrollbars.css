@@ -1,0 +1,12 @@
+/* Shared scrollbars and controls */
+/* Same thin scrollbar as the home page. */
+:root{--nbu-scroll-thumb:var(--border-strong,color-mix(in srgb,var(--text,#a5afbb) 20%,var(--bg,#101214)))}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--nbu-scroll-thumb);border-radius:100px;border:2px solid var(--bg,#101214)}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--nbu-scroll-thumb) 65%,var(--accent,#7cb2ff))}
+*::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--nbu-scroll-thumb) transparent}}
+.graphics-back-home{display:inline-flex;align-items:center;justify-content:center;gap:8px}.graphics-back-home svg{width:18px;height:18px;flex:none;color:var(--accent)}
+body[data-kind="banks"] .visual-choice button{gap:7px}body[data-kind="banks"] .visual-choice button img{width:22px;height:15px;object-fit:cover;border-radius:3px;flex:none}
+.crypto-ticker-cell.stock-chart-trigger:hover .crypto-table-ticker{color:var(--accent)}

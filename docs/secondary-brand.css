@@ -1,0 +1,33 @@
+/* Shared scrollbars and controls */
+/* Same thin scrollbar as the home page. */
+:root{--nbu-scroll-thumb:var(--border-strong,color-mix(in srgb,var(--text,#a5afbb) 20%,var(--bg,#101214)))}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--nbu-scroll-thumb);border-radius:100px;border:2px solid var(--bg,#101214)}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--nbu-scroll-thumb) 65%,var(--accent,#7cb2ff))}
+*::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--nbu-scroll-thumb) transparent}}
+.graphics-back-home{display:inline-flex;align-items:center;justify-content:center;gap:8px}.graphics-back-home svg{width:18px;height:18px;flex:none;color:var(--accent)}
+body[data-kind="banks"] .visual-choice button{gap:7px}body[data-kind="banks"] .visual-choice button img{width:22px;height:15px;object-fit:cover;border-radius:3px;flex:none}
+.crypto-ticker-cell.stock-chart-trigger:hover .crypto-table-ticker{color:var(--accent)}
+
+/* Shared brand lockup */
+/* Shared brand lockup, matched to the main page hero. */
+.site-head > .brand {
+  display:grid!important; grid-template-columns:56px max-content; align-items:center;
+  justify-content:center!important; justify-items:center; column-gap:12px!important; row-gap:10px;
+  width:max-content; max-width:100%; margin-inline:auto!important; color:var(--text);
+  text-decoration:none; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  white-space:normal; background:none; box-shadow:none;
+}
+.site-head > .brand > img { grid-column:1;grid-row:1;width:56px!important;height:56px!important;object-fit:contain;display:block; }
+.site-head > .brand > span { display:contents; }
+.site-head > .brand strong { grid-column:2;grid-row:1; font-size:clamp(28px,3vw,38px)!important; font-weight:800;letter-spacing:-1px;line-height:1.1;margin:0;text-align:center; }
+.site-head > .brand small { grid-column:1/-1;grid-row:2;display:block;font-size:14px!important;font-weight:400;line-height:1.45;margin:0!important;text-align:center;color:var(--text-muted,var(--muted)); }
+@media(max-width:600px){
+  .site-head > .brand {grid-template-columns:44px max-content;column-gap:10px!important;row-gap:9px;max-width:calc(100% - 64px);}
+  .site-head > .brand > img {width:44px!important;height:44px!important;}
+  .site-head > .brand strong {font-size:27px!important;}
+  .site-head > .brand small {font-size:12px!important;}
+}
+@media(max-width:350px){.site-head > .brand{max-width:100%;}.site-head > .brand strong{font-size:27px!important;}}
