@@ -404,28 +404,56 @@
         function chooseNewest(candidates) {
             return candidates.reduce((best, next) => !best || next.updatedAt > best.updatedAt ? next : best, null);
         }
+        const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
+        const HISTORY_DISK_URL = './__nbu-history-snapshot';
+        let historyDiskWrite = Promise.resolve();
         function loadHistoryCache() {
             try {
+                const boot=window.__nbuHistoryBoot;
+                if (boot) { const c=boot.cached; boot.cached=null; return c; }
                 const raw = safeLS.getItem(HISTORY_CACHE_KEY); if (!raw) return null;
                 const c = JSON.parse(raw);
                 if ((c.formatVersion || 1) < HISTORY_FORMAT_VERSION) {
-                    safeLS.removeItem(HISTORY_CACHE_KEY);
-                    return null;
+                    safeLS.removeItem(HISTORY_CACHE_KEY); return null;
                 }
                 return c;
             } catch { return null; }
         }
         function saveHistoryCache(data, timestamp = Date.now()) {
-            try { safeLS.setItem(HISTORY_CACHE_KEY, JSON.stringify({ timestamp, formatVersion: HISTORY_FORMAT_VERSION, data })); } catch (e) {}
+            try {
+                const serialized=JSON.stringify({timestamp,formatVersion:HISTORY_FORMAT_VERSION,data});
+                // LocalStorage is fastest on repeat visits. A large dataset may exceed its quota.
+                let stored=false;
+                try { localStorage.setItem(HISTORY_CACHE_KEY,serialized); stored=true; } catch (_) {}
+                if (!stored && window.caches) {
+                    // Avoid retaining an older local snapshot that would mask the disk fallback.
+                    safeLS.removeItem(HISTORY_CACHE_KEY);
+                    historyDiskWrite=historyDiskWrite.catch(()=>{}).then(async()=>{
+                        const cache=await caches.open(HISTORY_DISK_CACHE);
+                        await cache.put(HISTORY_DISK_URL,new Response(serialized,{headers:{'Content-Type':'application/json'}}));
+                    }).catch(()=>{});
+                }
+            } catch (_) {}
         }
-        function hydrateHistoryCache() {
-            const cached = loadHistoryCache();
-            if (!cached || !hasFullHistory(cached.data)) return;
+        function applyHistoryCache(cached) {
+            if (!cached || (cached.formatVersion||1)<HISTORY_FORMAT_VERSION || !hasFullHistory(cached.data)) return false;
+            if (fullHistoryReady) return false;
             historicalRates = mergeHistory(cached.data, historicalRates);
             historyCacheTimestamp = Number(cached.timestamp) || 0;
             historyNeedsRefresh = Date.now()-historyCacheTimestamp > HISTORY_CACHE_TTL;
             fullHistoryReady = true;
             latestDate = Object.keys(historicalRates).sort().pop() || '';
+            return true;
+        }
+        function hydrateHistoryCache() { return applyHistoryCache(loadHistoryCache()); }
+        async function hydrateHistoryDisk() {
+            if(fullHistoryReady || !window.caches)return false;
+            try {
+                const cache=await caches.open(HISTORY_DISK_CACHE);
+                const response=await cache.match(HISTORY_DISK_URL);
+                if(!response)return false;
+                return applyHistoryCache(await response.json());
+            } catch (_) { return false; }
         }
 
         function refreshBankLogosForTheme() {
@@ -837,10 +865,16 @@
 
             for (const urlBase of [URLS_RAW.history, `${DATA_JSDELIVR}/nbu-history.json`]) {
                 try {
-                    const res = await fetchWithTimeout(urlBase, 10000, 0, 'no-cache');
-                    if (!res.ok) continue;
-                    const json = await res.json();
-                    if ((json.formatVersion || 1) < HISTORY_FORMAT_VERSION) continue;
+                    let json;
+                    const boot=window.__nbuHistoryBoot;
+                    if(urlBase===URLS_RAW.history && boot?.request){
+                        const early=boot.request;boot.request=null;json=await early;
+                    }else{
+                        const res=await fetchWithTimeout(urlBase,10000,0,'no-cache');
+                        if(!res.ok)continue;
+                        json=await res.json();
+                    }
+                    if (!json || (json.formatVersion || 1) < HISTORY_FORMAT_VERSION) continue;
                     const data = json.data || {};
                     if (!hasFullHistory(data)) continue;
                     mergeHistory(historicalRates, data);
@@ -883,10 +917,10 @@
             if(historyLoadPromise) return historyLoadPromise;
             if(!historyNeedsRefresh || Date.now()<historyRetryAt) return Promise.resolve();
             historyLoading=true;
-            historyLoadPromise=loadHistoryNBU(true).then(()=>{
+            historyLoadPromise=loadHistoryNBU(true).catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{
+                historyLoading=false;historyLoadPromise=null;
+                renderChart();
                 if(Object.keys(liveRates).length) renderCards(liveRates);
-            }).catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{
-                historyLoading=false;historyLoadPromise=null;renderChart();
             });
             return historyLoadPromise;
         }
@@ -904,6 +938,8 @@
             // Start the chart engine, cached history and network refresh independently.
             loadChartLibrary();
             hydrateHistoryCache();
+            // Read the persistent fallback in parallel; the first valid snapshot wins.
+            hydrateHistoryDisk().then(ready=>{if(ready){renderChart();if(Object.keys(liveRates).length)renderCards(liveRates);}});
             const historyTask = needsFullHistory() ? ensureFullHistory() : Promise.resolve();
             renderChart();
             // Crypto is useful in the converter too, but must not crowd the initial history transfer.
@@ -950,7 +986,7 @@
             } catch (err) {
                 updateLiveStatus();
                 if (Object.keys(liveRates).length > 0) {renderChart();return;}
-                historyRetryAt=Date.now()+60000;renderChart();
+                renderChart();
                 liveFromCache = true; updateLiveStatus('error');
                 container.innerHTML = `<p style="color:var(--negative);grid-column:1/-1;text-align:center;padding:20px;">${t('status_error')}<br><small style="opacity:0.7;">${err.message}</small></p>`;
             }
@@ -1667,8 +1703,18 @@
             args.inChartArea=!!a&&ev.x>=a.left&&ev.x<=a.right&&ev.y>=a.top&&ev.y<=a.bottom;
         }};
         let chartDates=[],chartLibraryPromise=null,chartLibrarySettled=false;
-        function loadChartLibrary(){if(chartLibraryPromise)return chartLibraryPromise;chartLibraryPromise=new Promise(resolve=>{const script=document.createElement('script');script.src='./chart.umd.min.js?v=e9b0f8751060';script.async=true;const finish=()=>{chartLibrarySettled=true;if(typeof Chart?.register==='function')Chart.register(historicEventsPlugin);resolve();};script.onload=finish;script.onerror=finish;document.head.append(script);});return chartLibraryPromise;}
+        function loadChartLibrary(){if(chartLibraryPromise)return chartLibraryPromise;chartLibraryPromise=new Promise(resolve=>{const script=document.createElement('script');script.src='./chart.umd.min.js?v=e9b0f8751060';script.async=true;script.fetchPriority='high';const finish=()=>{chartLibrarySettled=true;if(typeof Chart?.register==='function')Chart.register(historicEventsPlugin);resolve();};script.onload=finish;script.onerror=finish;document.head.append(script);});return chartLibraryPromise;}
         let chartRenderQueued=false,cryptoRenderQueued=false;
+        let chartWaitTimer=0;
+        function chartLoadingNotice(container,notice,failed){
+            container.setAttribute('aria-busy',String(!failed));
+            if(failed){clearTimeout(chartWaitTimer);chartWaitTimer=0;notice.classList.add('visible');return;}
+            if(!chartWaitTimer && !notice.classList.contains('visible'))chartWaitTimer=setTimeout(()=>{
+                chartWaitTimer=0;
+                if(container.getAttribute('aria-busy')==='true')notice.classList.add('visible');
+            },850);
+        }
+        function chartLoadingDone(container){clearTimeout(chartWaitTimer);chartWaitTimer=0;container.setAttribute('aria-busy','false');}
         function chartPairValue(rates, base, quote) {
             const a=base==='UAH'?1:Number(rates?.[base]), b=quote==='UAH'?1:Number(rates?.[quote]);
             return a>0&&b>0&&Number.isFinite(a)&&Number.isFinite(b)?a/b:null;
@@ -1728,12 +1774,14 @@
                 cv.style.visibility='hidden';
                 const failed=waitingForFull && Date.now()<historyRetryAt;
                 chartNotice.textContent=failed ? (currentLang==='en'?'Full history unavailable. Retry later or choose a shorter period.':'Повна історія недоступна. Спробуйте пізніше або виберіть коротший період.') : (currentLang==='en'?'Loading selected period…':'Завантаження вибраного періоду…');
-                chartNotice.classList.add('visible');
-                container.setAttribute('aria-busy',String(!failed));
+                chartLoadingNotice(container,chartNotice,failed);
                 return;
             }
-            cv.style.visibility='';container.setAttribute('aria-busy','false');
-            if(!chartLibrarySettled){if(!chartRenderQueued){chartRenderQueued=true;loadChartLibrary().then(()=>{chartRenderQueued=false;renderChart();});}return;}
+            if(!chartLibrarySettled){
+                chartLoadingNotice(container,chartNotice,false);
+                if(!chartRenderQueued){chartRenderQueued=true;loadChartLibrary().then(()=>{chartRenderQueued=false;renderChart();});}return;
+            }
+            chartLoadingDone(container);
             const allDatesForPeriod = getFilteredData(currentPeriod);
             const points = allDatesForPeriod
                 .map(d => ({ date: d, value: chartPairValue(historicalRates[d],currentCurrency,chartQuoteCurrency) }))
@@ -1748,7 +1796,7 @@
                 ctx.clearRect(0, 0, cv.width, cv.height);
                 ctx.font = '15px system-ui'; ctx.fillStyle = textMuted; ctx.textAlign = 'center';
                 ctx.fillText(t('insufficient_data'), cv.width / 2, cv.height / 2);
-                return;
+                cv.style.visibility='';return;
             }
 
             chartNotice.classList.remove('visible');
@@ -1769,7 +1817,7 @@
                 const unchanged=existing.label===`${currentCurrency} / ${chartQuoteCurrency}` && existing.borderColor===color &&
                     chartInstance._nbuAppearance===`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}` &&
                     existing.data.length===data.length && existing.data.every((v,i)=>v===data[i] && chartInstance._nbuDates?.[i]===chartDates[i]);
-                if(unchanged)return;
+                if(unchanged){cv.style.visibility='';return;}
                 chartInstance._nbuAppearance=`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}`;
                 chartInstance._nbuDates=chartDates;
                 if(chartInstance.options.scales?.y?.ticks)chartInstance.options.scales.y.ticks.color=textMuted;
@@ -1785,17 +1833,18 @@
                 chartInstance.options.scales.y.ticks.callback = (v) => v.toFixed(dec) + ' ' + (chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency);
                 chartInstance.options.plugins.tooltip.callbacks.label = (c) => `${c.parsed.y.toFixed(dec)} ${(chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency)}`;
                 chartInstance.update('none');
-                return;
+                cv.style.visibility='';return;
             }
 
             chartInstance = new Chart(ctx, {
                 type: 'line',
                 plugins: [nbuPointerPlugin],
                 data: { labels, datasets: [{ label: `${currentCurrency} / ${chartQuoteCurrency}`, data, borderColor: color, backgroundColor: gradient, tension: 0.35, fill: true, pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: color, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3, borderWidth: 2.5 }] },
-                options: { responsive: true, maintainAspectRatio: false, devicePixelRatio: Math.min(window.devicePixelRatio||1, 2), onClick: fxChartSelect, animation: false, interaction: { mode: 'index', axis: 'x', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.85)', padding: 12, cornerRadius: 10, displayColors: false, callbacks: { title: items => formatDate(points[items[0]?.dataIndex]?.date), label: (c) => `${c.parsed.y.toFixed(dec)} ${(chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency)}` } } }, scales: { y: { beginAtZero: false, grid: { color: borderCol, drawTicks: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, padding: 8, callback: (v) => v.toFixed(dec) + ' ' + (chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency) } }, x: { grid: { display: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, maxTicksLimit: 8, padding: 6 } } } }
+                options: { responsive: true, maintainAspectRatio: false, devicePixelRatio: Math.min(window.devicePixelRatio||1, 2), onClick: fxChartSelect, animation: false, interaction: { mode: 'index', axis: 'x', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.85)', padding: 12, cornerRadius: 10, displayColors: false, callbacks: { title: items => formatDate(points[items[0]?.dataIndex]?.date), label: (c) => `${c.parsed.y.toFixed(dec)} ${(chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency)}` } } }, scales: { y: { beginAtZero: false, grid: { color: borderCol, drawTicks: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, padding: 8, callback: (v) => v.toFixed(dec) + ' ' + (chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency) } }, x: { grid: { display: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, maxTicksLimit: 8, sampleSize: 24, padding: 6 } } } }
             });
             chartInstance._nbuAppearance=`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}`;
             chartInstance._nbuDates=chartDates;
+            cv.style.visibility='';
         }
 
         function openPicker(target) {
@@ -2410,8 +2459,8 @@
             if(dates[idx]){$('#fx-hdate').value=dates[idx];if([...$('#fx-hcurrency').options].some(o=>o.value===currentCurrency))$('#fx-hcurrency').value=currentCurrency;fxUpdateHistoric();chart.draw();}
         }
 
+        loadChartLibrary();
         document.addEventListener('DOMContentLoaded', async () => {
-            // Chart.js starts alongside history in loadAllInternal.
             initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit(); initChartPair();
 
             $$('#period-switcher .period-btn').forEach(btn => {
@@ -2498,7 +2547,6 @@
             window.NbuHomeLite?.watch('card-rates-card',()=>{if(!lastBankPoll || Date.now()-lastBankPoll>=BANK_POLL_INTERVAL)initBankCarousel();});
             window.NbuHomeLite?.watch('crypto-card',()=>{renderCryptoCards();loadCrypto();});
             window.NbuHomeLite?.watch('fx-history-panel',()=>{if(Object.keys(liveRates).length){ensureFullHistory();fxUpdateHistoric();}});
-            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             await loadAll();
         });
 
