@@ -370,8 +370,7 @@
             const ms = Date.parse(value || '');
             return Number.isFinite(ms) ? ms : 0;
         }
-        // Fetch both mirrors independently; the primary wins ties. A CDN response
-        // is not assumed to be current just because the HTTP request succeeded.
+
         async function fetchFeedCandidates(name, timeout = 12000) {
             const urls = [`${DATA}/${name}.json`, `${DATA_JSDELIVR}/${name}.json`];
             const results = await Promise.all(urls.map(async url => {
@@ -442,7 +441,6 @@
             refreshBankLogosForTheme();
         }
 
-        // Recover incomplete or malformed shared settings from older pages.
         function readCustomColors() {
             let saved;
             try { saved = JSON.parse(safeLS.getItem(CUSTOM_COLORS_KEY) || 'null'); } catch (_) {}
@@ -660,7 +658,6 @@
                 date:toRateDateIso(item?.exchangedate || item?.date), hasBuySell:false}))
                 .filter(r => /^[A-Z]{3}$/.test(r.cc) && Number.isFinite(r.rate) && r.rate > 0 && r.date);
             const dates = [...new Set(rows.map(r => r.date))].sort().reverse();
-            // Require both main currencies on the same published date; never mix dates.
             for (const date of dates) {
                 const rates = rows.filter(r => r.date === date);
                 if (!rates.some(r => r.cc === 'USD') || !rates.some(r => r.cc === 'EUR')) continue;
@@ -859,8 +856,7 @@
             lastPollStarted=Date.now();
             setStatus(t('status_loading'), 'loading');
 
-            // Lower-page modules are independent of the converter; let the initial
-            // screen paint first on slow phones without losing any functionality.
+
             const loadSecondarySections = () => { if(document.hidden)return; loadCrypto(); if(window.NbuHomeLite?.near('card-rates-card')) initBankCarousel(); };
             if ('requestIdleCallback' in window) {
                 requestIdleCallback(loadSecondarySections, { timeout: 1300 });
@@ -945,7 +941,6 @@
         }
 
         // =============== BANK CAROUSEL ===============
-        // Improve the original transparent-logo processing without changing source assets.
         const BANK_OPTIMIZED = {"privat":{"light":{"src":"bank/optimized/privat-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/privat-light.png","classes":"full-bleed"}},"mono":{"light":{"src":"bank/optimized/mono-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/mono-light.png","classes":"full-bleed"}},"oschad":{"light":{"src":"bank/optimized/oschad-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/oschad-light.png","classes":"full-bleed"}},"pumb":{"light":{"src":"bank/optimized/pumb-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/pumb-light.png","classes":"full-bleed"}},"raif":{"light":{"src":"bank/optimized/raif-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/raif-light.png","classes":"full-bleed"}},"ukrsib":{"light":{"src":"bank/optimized/ukrsib-light.png","classes":""},"dark":{"src":"bank/optimized/ukrsib-dark.png","classes":""}},"sense":{"light":{"src":"bank/optimized/sense-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/sense-light.png","classes":"full-bleed"}},"otp":{"light":{"src":"bank/optimized/otp-light.png","classes":""},"dark":{"src":"bank/optimized/otp-dark.png","classes":""}},"ukrexim":{"light":{"src":"bank/optimized/ukrexim-light.png","classes":""},"dark":{"src":"bank/optimized/ukrexim-dark.png","classes":""}},"ukrgas":{"light":{"src":"bank/optimized/ukrgas-light.png","classes":""},"dark":{"src":"bank/optimized/ukrgas-dark.png","classes":""}},"a-bank":{"light":{"src":"bank/optimized/a-bank-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/a-bank-light.png","classes":"full-bleed"}},"kredo":{"light":{"src":"bank/optimized/kredo-light.png","classes":""},"dark":{"src":"bank/optimized/kredo-dark.png","classes":""}},"tas":{"light":{"src":"bank/optimized/tas-light.png","classes":"is-rect-card"},"dark":{"src":"bank/optimized/tas-light.png","classes":"is-rect-card"}},"credit-agricole":{"light":{"src":"bank/optimized/credit-agricole-light.png","classes":""},"dark":{"src":"bank/optimized/credit-agricole-dark.png","classes":""}},"pinbank":{"light":{"src":"bank/optimized/pinbank-light.png","classes":""},"dark":{"src":"bank/optimized/pinbank-dark.png","classes":""}},"procredit":{"light":{"src":"bank/optimized/procredit-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/procredit-light.png","classes":"full-bleed"}},"pravex":{"light":{"src":"bank/optimized/pravex-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/pravex-light.png","classes":"full-bleed"}},"idea":{"light":{"src":"bank/optimized/idea-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/idea-light.png","classes":"full-bleed"}},"piraeus":{"light":{"src":"bank/optimized/piraeus-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/piraeus-light.png","classes":"full-bleed"}},"universal":{"light":{"src":"bank/optimized/universal-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/universal-light.png","classes":"full-bleed"}},"pivdenny":{"light":{"src":"bank/optimized/pivdenny-light.png","classes":""},"dark":{"src":"bank/optimized/pivdenny-dark.png","classes":""}},"credit-dnipro":{"light":{"src":"bank/optimized/credit-dnipro-light.png","classes":""},"dark":{"src":"bank/optimized/credit-dnipro-dark.png","classes":""}},"mtb":{"light":{"src":"bank/optimized/mtb-light.png","classes":"is-rect-card"},"dark":{"src":"bank/optimized/mtb-light.png","classes":"is-rect-card"}},"vostok":{"light":{"src":"bank/optimized/vostok-light.png","classes":""},"dark":{"src":"bank/optimized/vostok-dark.png","classes":""}},"accord":{"light":{"src":"bank/optimized/accord-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/accord-light.png","classes":"full-bleed"}},"lviv":{"light":{"src":"bank/optimized/lviv-light.png","classes":""},"dark":{"src":"bank/optimized/lviv-dark.png","classes":""}},"globus":{"light":{"src":"bank/optimized/globus-light.png","classes":""},"dark":{"src":"bank/optimized/globus-dark.png","classes":""}},"alliance":{"light":{"src":"bank/optimized/alliance-light.png","classes":""},"dark":{"src":"bank/optimized/alliance-dark.png","classes":""}},"industrial":{"light":{"src":"bank/optimized/industrial-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/industrial-light.png","classes":"full-bleed"}},"radabank":{"light":{"src":"bank/optimized/radabank-light.png","classes":""},"dark":{"src":"bank/optimized/radabank-dark.png","classes":""}},"mib":{"light":{"src":"bank/optimized/mib-light.png","classes":""},"dark":{"src":"bank/optimized/mib-dark.png","classes":""}},"asvio":{"light":{"src":"bank/optimized/asvio-light.png","classes":""},"dark":{"src":"bank/optimized/asvio-dark.png","classes":""}},"komin":{"light":{"src":"bank/optimized/komin-light.png","classes":""},"dark":{"src":"bank/optimized/komin-dark.png","classes":""}},"krystal":{"light":{"src":"bank/optimized/krystal-light.png","classes":""},"dark":{"src":"bank/optimized/krystal-dark.png","classes":""}},"agroprosperis":{"light":{"src":"bank/optimized/agroprosperis-light.png","classes":""},"dark":{"src":"bank/optimized/agroprosperis-dark.png","classes":""}},"clearing":{"light":{"src":"bank/optimized/clearing-light.png","classes":""},"dark":{"src":"bank/optimized/clearing-dark.png","classes":""}},"poltava":{"light":{"src":"bank/optimized/poltava-light.png","classes":""},"dark":{"src":"bank/optimized/poltava-dark.png","classes":""}},"polikom":{"light":{"src":"bank/optimized/polikom-light.png","classes":""},"dark":{"src":"bank/optimized/polikom-dark.png","classes":""}},"unex":{"light":{"src":"bank/optimized/unex-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/unex-light.png","classes":"full-bleed"}},"altbank":{"light":{"src":"bank/optimized/altbank-light.png","classes":""},"dark":{"src":"bank/optimized/altbank-dark.png","classes":""}},"sky":{"light":{"src":"bank/optimized/sky-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/sky-light.png","classes":"full-bleed"}},"ukrcapital":{"light":{"src":"bank/optimized/ukrcapital-light.png","classes":"full-bleed"},"dark":{"src":"bank/optimized/ukrcapital-light.png","classes":"full-bleed"}},"bank34":{"light":{"src":"bank/optimized/bank34-light.png","classes":""},"dark":{"src":"bank/optimized/bank34-dark.png","classes":""}},"avangard":{"light":{"src":"bank/optimized/avangard-light.png","classes":"is-rect-card"},"dark":{"src":"bank/optimized/avangard-light.png","classes":"is-rect-card"}},"bizbank":{"light":{"src":"bank/optimized/bizbank-light.png","classes":""},"dark":{"src":"bank/optimized/bizbank-dark.png","classes":""}},"metabank":{"light":{"src":"bank/optimized/metabank-light.png","classes":""},"dark":{"src":"bank/optimized/metabank-dark.png","classes":""}},"oksi":{"light":{"src":"bank/optimized/oksi-light.png","classes":""},"dark":{"src":"bank/optimized/oksi-dark.png","classes":""}},"grant":{"light":{"src":"bank/optimized/grant-light.png","classes":""},"dark":{"src":"bank/optimized/grant-dark.png","classes":""}},"family":{"light":{"src":"bank/optimized/family-light.png","classes":""},"dark":{"src":"bank/optimized/family-dark.png","classes":""}},"trust-capital":{"light":{"src":"bank/optimized/trust-capital-light.png","classes":""},"dark":{"src":"bank/optimized/trust-capital-dark.png","classes":""}}};
         function bankLogoAsset(bank){return BANK_OPTIMIZED[bank.id]?.[document.documentElement.dataset.scheme==='dark'?'dark':'light']||{src:bank.logo,classes:bank.fullBleed?'full-bleed':''};}
         window.__checkBankLogo = function(){};
@@ -1335,8 +1330,7 @@
                 const candidates = feeds.map(raw => ({raw, updatedAt:dataTimestamp(raw.updatedAt), historyAt:dataTimestamp(raw.historyCheckedAt), normalized:normalizeCryptoData(raw)})).filter(x => x.normalized.length);
                 const best = chooseNewest(candidates);
                 if (best) {
-                    // Quotes and backfill are independent. A mirror with a newer
-                    // quote can have older history; never discard missing dates.
+
                     const previous = cryptoCoins.length ? cryptoCoins : local;
                     const historyBySymbol = new Map();
                     const addHistory = coins => coins.forEach(c => {
@@ -1349,14 +1343,12 @@
                     const quoteDate = new Date(Math.max(cryptoUpdatedAt || 0,best.updatedAt || 0)).toISOString().slice(0,10);
                     cryptoCoins = quoteBase.map(c=>{
                         const history = {...historyBySymbol.get(c.symbol)};
-                        // The newest quote owns its current-day observation.
                         if (c.history?.[quoteDate] > 0) history[quoteDate] = c.history[quoteDate];
                         return {...c,history};
                     });
                     cryptoUpdatedAt = Math.max(cryptoUpdatedAt || 0,best.updatedAt);
                     saveLiveCache('crypto', {coins:cryptoCoins}, cryptoUpdatedAt);
                 } else if (!cryptoCoins.length) {
-                    // Preserve the existing public crypto fallback only when the repository and local cache are unavailable.
                     const res = await fetchWithTimeout(COINGECKO_FALLBACK, REQUEST_TIMEOUT, 0);
                     if (res.ok) cryptoCoins = normalizeCryptoData(await res.json());
                 }
@@ -1610,7 +1602,6 @@
             const root=document.documentElement;
             return root.dataset.a11yCvd==='true' ? (getComputedStyle(root).getPropertyValue('--a11y-up').trim() || original) : original;
         }
-        // Use real canvas bounds, not stale CSS/flex dimensions, for pointer coordinates.
         const nbuPointerPlugin={id:'nbuPointerCoordinates',beforeEvent(chart,args){
             const ev=args.event, native=ev.native, r=chart.canvas.getBoundingClientRect();
             if(!native||!r.width||!r.height||ev.type==='mouseout')return;
@@ -1667,7 +1658,6 @@
             let cv = container.querySelector('#rateChart');
             if (!cv) { container.innerHTML = '<canvas id="rateChart"></canvas>'; cv = container.querySelector('#rateChart'); }
             const ctx = cv.getContext('2d');
-            // Avoid a completely blank graph when the historical feed is not ready.
             const chartNotice = (() => {
                 let notice = container.querySelector('.fx-chart-notice');
                 if(!notice){ notice=document.createElement('div');notice.className='fx-chart-notice';container.appendChild(notice); }
@@ -1783,7 +1773,6 @@
                 });
             });
         }
-        // Share the exact same flag elements between the converter and chart selectors.
         function pickerFlag(code) {
             if (code in METAL_COLORS) {
                 const flag=document.createElement('span'); flag.className='flag-metal-wrap';
@@ -1833,7 +1822,6 @@
 
 
         // ===== Connected calculators, history insights, bank comparison, PWA and alerts =====
-        // All financial data is read from the same NBU, bank and crypto sources as the original page.
         const FX_LABELS = {
             uk: {
                 quick:'Швидко',fee:'Додаткова комісія (вручну)',feeHint:'Комісія входить у введену суму; курс НБУ не змінюється.',bankFee:'Комісія банку (вручну)',
@@ -1893,7 +1881,6 @@
         const FX_ALERT_KEY = 'nbu_site_rate_alert_v1';
         const FX_FEE_KEY = 'nbu_site_manual_fee_v1';
         const FX_P2P_KEY = 'nbu_site_manual_p2p_v1';
-        // Reuse the site's existing image-flag renderer, not platform-dependent emoji.
         function fxMultiIcon(code) {
             return code === 'USDT' ? cryptoIcon('USDT') : flagHtml(code, 'fx-rate-flag');
         }
@@ -1995,7 +1982,6 @@
                 $('#fx-history-note').textContent='';return;
             }
             const date=$('#fx-hdate').value || available[0].date;
-            // Last available NBU quote on or before requested date; otherwise first known quote.
             let lo=0,hi=available.length-1,idx=-1;
             while(lo<=hi){const m=(lo+hi)>>1;if(available[m].date<=date){idx=m;lo=m+1;}else hi=m-1;}
             if(idx<0)idx=0;
@@ -2092,7 +2078,6 @@
             safeLS.setItem(FX_ALERT_KEY,JSON.stringify(fxAlert));
             fxAlertNotice=fxT('alertSaved');
             fxRenderAlert();
-            // Browsers require a user gesture for permissions.
             if('Notification' in window && Notification.permission==='default'){
                 Notification.requestPermission().then(permission=>{
                     if(permission!=='granted'){$('#fx-alert-status').textContent=fxT('alertPermission');}
@@ -2159,8 +2144,7 @@
             try { return await pollPromise; } finally { pollPromise = null; }
         }
 
-        // PWA install prompt is supported on Chromium (including Android Chrome).
-        // iOS uses the browser Share menu instead of beforeinstallprompt.
+
         let fxPwaDeferredPrompt = null;
         let fxPwaChoiceHandled = false;
         function fxPwaIsInstalled() {
@@ -2201,7 +2185,7 @@
                     'Відкрийте опублікований сайт через HTTPS. З локального файлу встановлення недоступне.';
                 return;
             }
-            // Different browsers do not necessarily support the same kind of standalone installation.
+            
             if (platform === 'ios') {
                 guide.innerHTML = en ?
                     '<strong>iOS:</strong> open Share → Add to Home Screen → Add. If this option is missing in your browser, use Safari. Choose “Open as Web App” where available.' :
@@ -2283,7 +2267,7 @@
             });
             window.addEventListener('appinstalled', () => { fxPwaDeferredPrompt = null; fxPwaRender(); });
             fxPwaRender();
-            // PWA lifecycle is managed by the shared auto-updater at the end of the page.
+            
         }
 
         function fxInit() {
@@ -2317,7 +2301,7 @@
             const bankFee=$('#fx-bank-fee');const savedBankFee=safeLS.getItem('nbu_site_bank_fee_v1');if(['0','1','2','3','4'].includes(savedBankFee))bankFee.value=savedBankFee;syncFeeChips('data-bank-fee',bankFee.value);$$('[data-bank-fee]').forEach(b=>b.addEventListener('click',()=>{bankFee.value=b.dataset.bankFee;bankFee.dispatchEvent(new Event('change',{bubbles:true}));}));bankFee.addEventListener('change',()=>{syncFeeChips('data-bank-fee',bankFee.value);safeLS.setItem('nbu_site_bank_fee_v1',bankFee.value);fxBankCalc();});
             $$('#fx-mode-switch button').forEach(b=>b.addEventListener('click',()=>{
                 fxBankMode=b.dataset.mode;
-                $$('#fx-mode-switch button').forEach(x=>x.classList.toggle('active',x===b));
+                $$('#fx-mode-switch button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
                 fxBankCalc();
             }));
             $('#fx-p2p-rate').value=safeLS.getItem(FX_P2P_KEY)||'';
