@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-intro-smooth-0815b397f137';
+const CACHE_NAME = 'nbu-rate-pwa-logo-fdf9ae2c94ee';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -15,6 +15,10 @@ const FILES = [
   "./home-intro.js?v=835dc14eb7b0",
   "./pwa-system-bars.js?v=67b245c7f411",
   ...MARKET_LOGOS,
+  "./stock-logos/TSLA-color.svg",
+  "./stock-logos/NVDA-color.svg",
+  "./crypto-stocks/TSLA.svg",
+  "./crypto-stocks/NVDA.svg",
   "./graphics/",
   "./browser-logos/firefox.webp",
   "./browser-logos/edge.webp",
@@ -85,8 +89,8 @@ const FILES = [
   "./home-interface.css?v=56b40de268b0",
   "./home-lite.css?v=b162441df41b",
   "./home-lite.js?v=d845ade34208",
-  "./local-stock-map.js?v=353238eb9c70",
-  "./logo-catalog.js?v=b04fc066a274",
+  "./local-stock-map.js?v=31a7596dc0dd",
+  "./logo-catalog.js?v=3c9e3576e60f",
   "./market-data.js?v=d258fbc130a2",
   "./market-page.js?v=d1ba902c6fea",
   "./market-pages.css?v=fd3f5f7138a2",
@@ -173,9 +177,10 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  if (request.mode !== 'navigate' && (STATIC_PATHS.has(url.pathname) || /\/(?:bank|flags|stock-logos|crypto-logos)\//.test(url.pathname))) {
+  if (request.mode !== 'navigate' && (STATIC_PATHS.has(url.pathname) || /\/(?:bank|flags|stock-logos|crypto-logos|crypto-stocks)\//.test(url.pathname))) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      // Only exact content-versioned URLs and existing immutable image paths use cache-first.
       const immutable = STATIC_ASSETS.has(url.href) || /\/(?:bank\/optimized|flags)\//.test(url.pathname);
       if (immutable) { const hit = await cache.match(request); if (hit) return hit; }
       try {
@@ -189,7 +194,7 @@ self.addEventListener('fetch', event => {
   if (request.mode !== 'navigate') return;
   const root = new URL('./', self.registration.scope);
   if (url.pathname !== root.pathname && url.pathname !== new URL(OFFLINE_URL).pathname) {
-    event.respondWith((async()=>{try{return await fetch(request)}catch(_){const cache=await caches.open(CACHE_NAME);return (await cache.match(new URL('./offline.html',self.registration.scope).href))||Response.error()}})());return;
+    event.respondWith((async()=>{try{return await fetch(request, {cache: 'no-cache'})}catch(_){const cache=await caches.open(CACHE_NAME);return (await cache.match(new URL('./offline.html',self.registration.scope).href))||Response.error()}})());return;
   }
   event.respondWith((async () => {
     try {
