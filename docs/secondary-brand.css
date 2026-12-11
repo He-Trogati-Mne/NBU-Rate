@@ -1,5 +1,3 @@
-/* Shared scrollbars and controls */
-/* Same thin scrollbar as the home page. */
 :root{--nbu-scroll-thumb:var(--border-strong,color-mix(in srgb,var(--text,#a5afbb) 20%,var(--bg,#101214)))}
 *::-webkit-scrollbar{width:8px;height:8px}
 *::-webkit-scrollbar-track{background:transparent}
@@ -11,8 +9,6 @@
 body[data-kind="banks"] .visual-choice button{gap:7px}body[data-kind="banks"] .visual-choice button img{width:22px;height:15px;object-fit:cover;border-radius:3px;flex:none}
 .crypto-ticker-cell.stock-chart-trigger:hover .crypto-table-ticker{color:var(--accent)}
 
-/* Shared brand lockup */
-/* Shared brand lockup, matched to the main page hero. */
 .site-head > .brand {
   display:grid!important; grid-template-columns:56px max-content; align-items:center;
   justify-content:center!important; justify-items:center; column-gap:12px!important; row-gap:10px;
