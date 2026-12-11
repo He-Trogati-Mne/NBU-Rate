@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html data-page-theme="light" lang="uk">
 <head>
 <meta charset="utf-8"/>
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Курс НБУ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
-<style>html{background-color:var(--bg,#0e1012)}@media (display-mode:fullscreen),(display-mode:standalone){html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}</style>
+<style id="nbu-pwa-safe-area">html{background-color:var(--bg,#0e1012)}@media (display-mode:fullscreen),(display-mode:standalone){html{background:transparent!important;padding:0!important}html body{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding-top:max(0px,env(safe-area-inset-top,0px))!important;padding-right:max(0px,env(safe-area-inset-right,0px))!important;padding-bottom:max(0px,env(safe-area-inset-bottom,0px))!important;padding-left:max(0px,env(safe-area-inset-left,0px))!important}}</style>
 <script src="/pwa-system-bars.js?v=67b245c7f411"></script>
 
 <title>Про сайт — NBU Rate</title>
@@ -53,6 +53,7 @@
 #privacy .privacy-links .privacy-source-desc{color:var(--text-muted);font-size:12px;line-height:1.6;font-weight:400;margin:0;flex:1}
 #privacy .privacy-links .privacy-source-actions{gap:6px;margin:3px 0 0;align-items:center}
 #privacy .privacy-source-actions a{font-size:11px;min-height:30px;padding:5px 9px;background:transparent}
+
 
 #privacy .privacy-source .privacy-source-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid var(--border);border-radius:13px;background:var(--bg-elev);color:var(--accent);margin:0 0 5px;overflow:hidden}
 #privacy .privacy-source-icon svg,#privacy .privacy-source-icon img{width:27px;height:27px;object-fit:contain;display:block}
