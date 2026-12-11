@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-refactor-aeacd2a140f2';
+const CACHE_NAME = 'nbu-rate-intro-smooth-0815b397f137';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -12,6 +12,8 @@ const MARKET_LOGOS = [
 const MARKET_LOGO_URLS = new Set(MARKET_LOGOS.map(file => new URL(file, self.registration.scope).href));
 
 const FILES = [
+  "./home-intro.js?v=835dc14eb7b0",
+  "./pwa-system-bars.js?v=67b245c7f411",
   ...MARKET_LOGOS,
   "./graphics/",
   "./browser-logos/firefox.webp",
@@ -80,7 +82,7 @@ const FILES = [
   "./graphics/graphics-tabs.js?v=90b6b3471579",
   "./graphics/widgets-builder.css?v=884e419326f3",
   "./graphics/widgets-builder.js?v=1183371a19c3",
-  "./home-interface.css?v=7589f6e540c4",
+  "./home-interface.css?v=56b40de268b0",
   "./home-lite.css?v=b162441df41b",
   "./home-lite.js?v=d845ade34208",
   "./local-stock-map.js?v=353238eb9c70",
@@ -88,7 +90,7 @@ const FILES = [
   "./market-data.js?v=d258fbc130a2",
   "./market-page.js?v=d1ba902c6fea",
   "./market-pages.css?v=fd3f5f7138a2",
-  "./nbu-app.js?v=46654cca43c2",
+  "./nbu-app.js?v=6fb5ca62dc9a",
   "./original-crypto-map.js?v=b770921c298d",
   "./page-settings-init.js?v=4bff39f713b6",
   "./page-settings.js?v=7d44823c76c7",
@@ -103,7 +105,7 @@ const FILES = [
   "./site-shell.css?v=2acba663dcac",
   "./site-update.js?v=ea49a58e1d65",
   "./stock-chart.js?v=6e284326b4a6",
-  "./stocks-home.js?v=87017c3320b0",
+  "./stocks-home.js?v=e52a1eaa0b5b",
   "./stocks/mobile.css?v=fe35846e0107",
   "./uah-compat.js?v=b243d484b5ef",
   "./ui-translations.js?v=e9694ee16fc0",
@@ -174,7 +176,6 @@ self.addEventListener('fetch', event => {
   if (request.mode !== 'navigate' && (STATIC_PATHS.has(url.pathname) || /\/(?:bank|flags|stock-logos|crypto-logos)\//.test(url.pathname))) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      // Only exact content-versioned URLs and existing immutable image paths use cache-first.
       const immutable = STATIC_ASSETS.has(url.href) || /\/(?:bank\/optimized|flags)\//.test(url.pathname);
       if (immutable) { const hit = await cache.match(request); if (hit) return hit; }
       try {
