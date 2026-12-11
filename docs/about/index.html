@@ -1,8 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html data-page-theme="light" lang="uk">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta name="theme-color" content="#0e1012">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Курс НБУ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+<style>html{background-color:var(--bg,#0e1012)}@media (display-mode:fullscreen),(display-mode:standalone){html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}</style>
+<script src="/pwa-system-bars.js?v=67b245c7f411"></script>
+
 <title>Про сайт — NBU Rate</title>
 <meta content="Про NBU Rate: можливості, джерела, обмеження та підтримка незалежного проєкту." name="description"/>
 <link href="https://nbu-rate.info/about/" rel="canonical"/>
@@ -45,7 +54,6 @@
 #privacy .privacy-links .privacy-source-actions{gap:6px;margin:3px 0 0;align-items:center}
 #privacy .privacy-source-actions a{font-size:11px;min-height:30px;padding:5px 9px;background:transparent}
 
-
 #privacy .privacy-source .privacy-source-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid var(--border);border-radius:13px;background:var(--bg-elev);color:var(--accent);margin:0 0 5px;overflow:hidden}
 #privacy .privacy-source-icon svg,#privacy .privacy-source-icon img{width:27px;height:27px;object-fit:contain;display:block}
 #privacy .privacy-source-icon.has-logo{background:var(--bg-elev)}
@@ -82,16 +90,11 @@
 .hero-logo{width:68px;height:68px;font-size:34px}
 .settings-btn{top:16px;right:16px;width:40px;height:40px}}
 
-
-
 .settings-btn,.settings-btn:hover,.settings-btn:active,.settings-btn.open{transform:none!important;transition:none!important}
 .settings-btn svg,.settings-btn.open svg{transform:none!important;transition:none!important;animation:none!important}
 
 @media  (max-width: 700px){html[data-device="android"] .hero,html[data-device="ios"] .hero{padding-top:max(40px,env(safe-area-inset-top) + 24px)}}
 @media  (display-mode: fullscreen){html[data-device="android"] .hero{padding-top:max(40px, env(safe-area-inset-top, 0px) + 24px)}}
-
-
-
 
 .hero-logo{background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
 .hero-logo img{width:100%;height:100%;object-fit:contain;display:block;filter:none!important}
@@ -199,6 +202,5 @@ header.hero{display:block;margin:0;}
 </div></div>
 
 <script>(()=>{const translate=()=>{const en=NbuPage.lang()==='en';document.title=(en?'About the website':'Про сайт')+' — NBU Rate';document.querySelectorAll('[data-privacy-uk][data-privacy-en]').forEach(n=>n.textContent=en?n.dataset.privacyEn:n.dataset.privacyUk);};NbuPage.init();addEventListener('nbu-language-change',translate);translate();})();</script><script defer="" src="../cache-recovery.js?v=d1e7c41d6a4e"></script>
-
 
 </body></html>
