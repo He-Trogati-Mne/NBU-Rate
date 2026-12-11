@@ -246,6 +246,8 @@
         let historyLoading = false;
         let historyRetryAt = 0, lastPollStarted = 0, lastCryptoFetch = 0;
         let fullHistoryReady = false;
+        let historyLoadPromise = null, historyNeedsRefresh = true, historyCacheTimestamp = 0;
+        let recentHistoryPromise = null, recentHistoryOverlay = {};
         const bankCarouselState = { current: 0, total: 0, autoplay: true, paused: false, timer: null };
 
         const $ = (s) => document.querySelector(s);
@@ -327,13 +329,13 @@
             if (link.getAttribute('href') !== useIcon) link.href = useIcon;
         }
 
-        async function fetchWithTimeout(url, timeout, retries = 2) {
+        async function fetchWithTimeout(url, timeout, retries = 2, cacheMode = 'no-store') {
             let lastErr;
             for (let attempt = 0; attempt <= retries; attempt++) {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), timeout);
                 try {
-                    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                    const res = await fetch(url, { signal: controller.signal, cache: cacheMode });
                     clearTimeout(timer);
                     if (!res.ok && res.status >= 500) throw new Error('HTTP ' + res.status);
                     return res;
@@ -373,12 +375,30 @@
 
         async function fetchFeedCandidates(name, timeout = 12000) {
             const urls = [`${DATA}/${name}.json`, `${DATA_JSDELIVR}/${name}.json`];
-            const results = await Promise.all(urls.map(async url => {
+            const read = async url => {
                 try {
-                    const res = await fetchWithTimeout(`${url}?t=${Date.now()}`, timeout, 0);
+                    const res = name === 'crypto'
+                        ? await fetchWithTimeout(url, Math.min(timeout, 8000), 0, 'no-cache')
+                        : await fetchWithTimeout(`${url}?t=${Date.now()}`, timeout, 0);
                     return res.ok ? await res.json() : null;
                 } catch (_) { return null; }
-            }));
+            };
+            if (name === 'crypto') {
+                const primary = await read(urls[0]);
+                const stamp = dataTimestamp(primary?.updatedAt);
+                const coins = normalizeCryptoData(primary);
+                const previous = cryptoCoins;
+                const coverage = new Map(coins.map(c => [c.symbol, c]));
+                // Fresh, usable primary data avoids downloading a second large JSON.
+                // If a previous coin or history is missing, keep the original merge fallback.
+                const complete = coins.length > 0 && coins.some(c => c.symbol === 'BTC') &&
+                    coins.some(c => c.symbol === 'USDT') && coins.every(c => Object.keys(c.history).length >= 2) &&
+                    previous.every(c => coverage.has(c.symbol) &&
+                        Object.keys(coverage.get(c.symbol).history).length >= Object.keys(c.history).length);
+                if (complete && stamp >= cryptoUpdatedAt && Date.now()-stamp <= 35*60*1000 && stamp <= Date.now()+60000) return [primary];
+                return [primary, await read(urls[1])].filter(x => x && typeof x === 'object');
+            }
+            const results = await Promise.all(urls.map(read));
             return results.filter(x => x && typeof x === 'object');
         }
         function chooseNewest(candidates) {
@@ -388,16 +408,24 @@
             try {
                 const raw = safeLS.getItem(HISTORY_CACHE_KEY); if (!raw) return null;
                 const c = JSON.parse(raw);
-                if (Date.now() - c.timestamp > HISTORY_CACHE_TTL) return null;
                 if ((c.formatVersion || 1) < HISTORY_FORMAT_VERSION) {
                     safeLS.removeItem(HISTORY_CACHE_KEY);
                     return null;
                 }
-                return c.data;
+                return c;
             } catch { return null; }
         }
-        function saveHistoryCache(data) {
-            try { safeLS.setItem(HISTORY_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), formatVersion: HISTORY_FORMAT_VERSION, data })); } catch (e) {}
+        function saveHistoryCache(data, timestamp = Date.now()) {
+            try { safeLS.setItem(HISTORY_CACHE_KEY, JSON.stringify({ timestamp, formatVersion: HISTORY_FORMAT_VERSION, data })); } catch (e) {}
+        }
+        function hydrateHistoryCache() {
+            const cached = loadHistoryCache();
+            if (!cached || !hasFullHistory(cached.data)) return;
+            historicalRates = mergeHistory(cached.data, historicalRates);
+            historyCacheTimestamp = Number(cached.timestamp) || 0;
+            historyNeedsRefresh = Date.now()-historyCacheTimestamp > HISTORY_CACHE_TTL;
+            fullHistoryReady = true;
+            latestDate = Object.keys(historicalRates).sort().pop() || '';
         }
 
         function refreshBankLogosForTheme() {
@@ -738,26 +766,33 @@
 
         function mergeLiveIntoHistory() {
             const iso = toRateDateIso(liveDate);
-            if (!iso) return;
+            if (!iso) return false;
             const current = {};
             Object.values(liveRates).forEach(r => {
                 if (toRateDateIso(r.date) === iso && Number(r.rate) > 0) current[r.cc] = Number(r.rate);
             });
+            const changed = Object.entries(current).some(([code, rate])=>Number(historicalRates[iso]?.[code])!==rate);
             mergeHistory(historicalRates, {[iso]:current});
             if (!latestDate || iso > latestDate) latestDate = iso;
+            return changed;
         }
-        async function refreshRecentHistoryIfNeeded() {
+        function refreshRecentHistoryIfNeeded() {
+            if (recentHistoryPromise) return recentHistoryPromise;
+            recentHistoryPromise = refreshRecentHistoryInternal().finally(()=>{recentHistoryPromise=null;});
+            return recentHistoryPromise;
+        }
+        async function refreshRecentHistoryInternal() {
             const iso = toRateDateIso(liveDate);
             if (!iso) return;
             const previousDay = new Date(Date.parse(iso + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
             const prev = historicalRates[previousDay];
             let changed = Object.values(liveRates).some(r=>toRateDateIso(r.date)===iso && Number(historicalRates[iso]?.[r.cc])!==Number(r.rate));
             if (!prev || Object.keys(liveRates).some(code => !(Number(prev[code]) > 0))) {
-                try { const recent=await fetchRecentHistory(); changed=changed||Object.entries(recent).some(([d,r])=>Object.entries(r).some(([c,v])=>historicalRates[d]?.[c]!==v)); mergeHistory(historicalRates,recent); }
+                try { const recent=await fetchRecentHistory(); changed=changed||Object.entries(recent).some(([d,r])=>Object.entries(r).some(([c,v])=>historicalRates[d]?.[c]!==v)); mergeHistory(recentHistoryOverlay,recent); mergeHistory(historicalRates,recent); }
                 catch (e) { console.warn('NBU recent history unavailable:', e.message); }
             }
             mergeLiveIntoHistory();
-            if (fullHistoryReady && changed) saveHistoryCache(historicalRates);
+            if (fullHistoryReady && changed) saveHistoryCache(historicalRates, historyCacheTimestamp || Date.now());
         }
 
         async function fetchRecentHistory() {
@@ -798,32 +833,31 @@
             return Object.keys(data||{}).some(d=>d<cutoff);
         }
         async function loadHistoryNBU(silent = false) {
-            const cached = loadHistoryCache();
-            if (cached && hasFullHistory(cached)) {
-                historicalRates = mergeHistory(cached, historicalRates);
-                const dates = Object.keys(historicalRates).sort();
-                latestDate = dates[dates.length - 1];
-                fullHistoryReady = true;
-                return;
-            }
+            if (fullHistoryReady && !historyNeedsRefresh) return;
 
             for (const urlBase of [URLS_RAW.history, `${DATA_JSDELIVR}/nbu-history.json`]) {
                 try {
-                    const res = await fetchWithTimeout(`${urlBase}?t=${Date.now()}`, REQUEST_TIMEOUT, 1);
+                    const res = await fetchWithTimeout(urlBase, 10000, 0, 'no-cache');
                     if (!res.ok) continue;
                     const json = await res.json();
                     if ((json.formatVersion || 1) < HISTORY_FORMAT_VERSION) continue;
                     const data = json.data || {};
                     if (!hasFullHistory(data)) continue;
-                    historicalRates = mergeHistory(data, historicalRates);
-                    saveHistoryCache(historicalRates);
+                    mergeHistory(historicalRates, data);
+                    mergeHistory(historicalRates, recentHistoryOverlay);
+                    mergeLiveIntoHistory();
+                    historyCacheTimestamp = Date.now();
+                    saveHistoryCache(historicalRates, historyCacheTimestamp);
                     const dates = Object.keys(historicalRates).sort();
                     latestDate = dates[dates.length - 1] || '';
                     fullHistoryReady = true;
+                    historyNeedsRefresh = false;
                     return;
                 } catch (e) {}
             }
 
+            // Retain a usable offline snapshot if both sources are temporarily unavailable.
+            if (fullHistoryReady) throw new Error('History refresh unavailable');
             await loadWithConcurrency(CURRENCIES, CONCURRENCY, async (code) => {
                 const history = await fetchHistoryForCurrency(code.toLowerCase());
                 Object.keys(history).forEach(date => {
@@ -836,15 +870,25 @@
             const dates = Object.keys(historicalRates).sort();
             latestDate = dates[dates.length - 1] || '';
             if (!hasFullHistory(historicalRates)) throw new Error('Full history unavailable');
-            saveHistoryCache(historicalRates);
+            mergeHistory(historicalRates, recentHistoryOverlay);
+            mergeLiveIntoHistory();
+            historyCacheTimestamp = Date.now();
+            saveHistoryCache(historicalRates, historyCacheTimestamp);
             fullHistoryReady = true;
+            historyNeedsRefresh = false;
         }
 
         function needsFullHistory(){return !['1D','5D'].includes(currentPeriod) || window.NbuHomeLite?.near('fx-history-panel');}
         function ensureFullHistory(){
-            if(fullHistoryReady || historyLoading || Date.now()<historyRetryAt)return;
+            if(historyLoadPromise) return historyLoadPromise;
+            if(!historyNeedsRefresh || Date.now()<historyRetryAt) return Promise.resolve();
             historyLoading=true;
-            loadHistoryNBU(true).then(async()=>{await refreshRecentHistoryIfNeeded();renderCards(liveRates);updateLiveStatus();}).catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{historyLoading=false;renderChart();});
+            historyLoadPromise=loadHistoryNBU(true).then(()=>{
+                if(Object.keys(liveRates).length) renderCards(liveRates);
+            }).catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{
+                historyLoading=false;historyLoadPromise=null;renderChart();
+            });
+            return historyLoadPromise;
         }
         async function loadAll() {
             if (initialLoadPromise) return initialLoadPromise;
@@ -857,22 +901,30 @@
             setStatus(t('status_loading'), 'loading');
 
 
+            // Start the chart engine, cached history and network refresh independently.
+            loadChartLibrary();
+            hydrateHistoryCache();
+            const historyTask = needsFullHistory() ? ensureFullHistory() : Promise.resolve();
+            renderChart();
+            // Crypto is useful in the converter too, but must not crowd the initial history transfer.
             const loadSecondarySections = () => { if(document.hidden)return; loadCrypto(); if(window.NbuHomeLite?.near('card-rates-card')) initBankCarousel(); };
-            if ('requestIdleCallback' in window) {
-                requestIdleCallback(loadSecondarySections, { timeout: 1300 });
-            } else {
-                setTimeout(loadSecondarySections, 100);
-            }
+            Promise.race([historyTask, new Promise(resolve=>setTimeout(resolve,2000))]).then(()=>{
+                if ('requestIdleCallback' in window) requestIdleCallback(loadSecondarySections, {timeout:500});
+                else setTimeout(loadSecondarySections, 0);
+            });
 
+            let liveHistoryChanged = false;
             const saved = cachedSnapshot('nbu');
             const stale = normalizeNbuSnapshot(saved?.data, saved?.updatedAt);
             if (stale) {
                 if (!liveSyncedAt) liveSyncedAt = dataTimestamp(saved?.timestamp);
                 if (isNewerNbu(stale, normalizeNbuSnapshot(Object.values(liveRates), liveUpdatedAt))) applyNbuSnapshot(stale);
                 if (Object.keys(liveRates).length > 0) {
+                    liveHistoryChanged = mergeLiveIntoHistory();
                     renderCards(liveRates);
                     initConverter(liveRates);
                     fxRefreshAll();
+                    renderChart();
                 }
             }
 
@@ -882,16 +934,18 @@
                 updateLiveStatus();
                 if (Object.keys(liveRates).length === 0) throw new Error('Empty');
 
+                liveHistoryChanged = mergeLiveIntoHistory() || liveHistoryChanged;
                 renderCards(liveRates);
                 initConverter(liveRates);
-                await refreshRecentHistoryIfNeeded();
-                renderCards(liveRates);
                 fxRefreshAll(); if (!liveFromCache) fxCheckAlert();
-
                 updateLiveStatus();
-
                 renderChart();
-                if (needsFullHistory()) ensureFullHistory();
+                // Recent missing days are repaired independently; never block the first chart.
+                const recentTask = refreshRecentHistoryIfNeeded().then(()=>{
+                    if (fullHistoryReady && liveHistoryChanged) saveHistoryCache(historicalRates,historyCacheTimestamp || Date.now());
+                    renderCards(liveRates);fxRefreshAll();renderChart();updateLiveStatus();
+                });
+                await Promise.allSettled([recentTask]);
 
             } catch (err) {
                 updateLiveStatus();
@@ -1653,7 +1707,7 @@
         }
         function renderChart() {
             const container = $('#chart-container'); if (!container) return;
-            if (needsFullHistory() && Object.keys(liveRates).length && !fullHistoryReady && !historyLoading) ensureFullHistory();
+            if (needsFullHistory() && historyNeedsRefresh && !historyLoading && Object.keys(liveRates).length) ensureFullHistory();
             fxUpdateHistoric();
             let cv = container.querySelector('#rateChart');
             if (!cv) { container.innerHTML = '<canvas id="rateChart"></canvas>'; cv = container.querySelector('#rateChart'); }
@@ -2135,9 +2189,12 @@
                     updateLiveStatus('loading');
                     await loadLiveRates('nbu');
                     updateLiveStatus();
-                    await refreshRecentHistoryIfNeeded();
+                    const liveHistoryChanged = mergeLiveIntoHistory();
                     renderCards(liveRates); convert(); fxRefreshAll(); renderChart(); updateLiveStatus();
                     if (!liveFromCache) fxCheckAlert();
+                    await refreshRecentHistoryIfNeeded();
+                    if (fullHistoryReady && liveHistoryChanged) saveHistoryCache(historicalRates,historyCacheTimestamp || Date.now());
+                    renderCards(liveRates);fxRefreshAll();renderChart();
                 } catch (e) { updateLiveStatus(); console.warn('NBU sync:', e.message); }
                 await Promise.allSettled(secondary);
             })();
@@ -2354,9 +2411,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            // The deferred Chart.js script has finished before DOMContentLoaded.
-            // If it could not load, the existing canvas fallback handles the charts.
-            // Chart.js is requested only after a chart is needed.
+            // Chart.js starts alongside history in loadAllInternal.
             initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit(); initChartPair();
 
             $$('#period-switcher .period-btn').forEach(btn => {
