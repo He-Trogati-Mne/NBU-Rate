@@ -1,4 +1,3 @@
-/* Decorative, bounded terminal stream. These snippets are text, never executed. */
 (()=>{
   'use strict';
   const cols=[...document.querySelectorAll('.dev-code-column pre')];
