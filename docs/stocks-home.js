@@ -78,8 +78,30 @@
  async function load(){if(busy || !window.NbuHomeLite?.near('nbu-stocks'))return;attempted=true;if(navigator.onLine===false){online=false;status();return;}busy=true;$('#market-reload').disabled=true;status();try{const urls=['https://raw.githubusercontent.com/He-Trogati-Mne/nbu-rate-data/main/data/stocks.json','https://cdn.jsdelivr.net/gh/He-Trogati-Mne/nbu-rate-data@main/data/stocks.json'];const res=await Promise.allSettled(urls.map(get));const valid=res.filter(x=>x.status==='fulfilled').map(x=>x.value).sort((a,b)=>timestamp(a.updatedAt)-timestamp(b.updatedAt));online=valid.length>0;if(online){for(const j of valid)merge(j.data);sourceChecked=Math.max(sourceChecked,...valid.map(j=>timestamp(j.checkedAt)||timestamp(j.updatedAt)));checked=Date.now();try{safeLS.setItem(cacheKey,JSON.stringify({data:quotes,sourceChecked}));}catch(_){}}}finally{busy=false;$('#market-reload').disabled=false;render();}}
  $$('.market-segments button').forEach(b=>b.addEventListener('click',()=>{region=b.dataset.marketRegion;symbol=options.find(o=>o.group===region).symbol;press('[data-market-region]','marketRegion',region);render();}));
  $$('.market-periods button').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.marketPeriod;press('[data-market-period]','marketPeriod',period);plot();}));$('#market-reload').addEventListener('click',load);
- const tabs=$$('[data-market-nav]');function navSelect(b){tabs.forEach(x=>{x.classList.toggle('is-current',x===b);if(x===b)x.setAttribute('aria-current','location');else x.removeAttribute('aria-current');});}tabs.forEach(b=>b.addEventListener('click',()=>{navSelect(b);document.getElementById(b.dataset.marketNav)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}));
- let pending=false;window.addEventListener('scroll',()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;const offset=($('.market-nav')?.getBoundingClientRect().height||80)+40;let b=tabs[0];for(const tab of tabs){if(document.getElementById(tab.dataset.marketNav)?.getBoundingClientRect().top<=offset)b=tab;}navSelect(b);});},{passive:true});
+ const tabs=$$('[data-market-nav]');
+ let selected=null, clickedTab=null, pending=false;
+ function navSelect(b){if(!b||selected===b)return;selected=b;tabs.forEach(x=>{x.classList.toggle('is-current',x===b);if(x===b)x.setAttribute('aria-current','location');else x.removeAttribute('aria-current');});}
+ function visibleTarget(tab){const el=document.getElementById(tab.dataset.marketNav);if(!el)return null;const fold=el.closest('.home-fold');if(fold&&!fold.open)return null;const r=el.getBoundingClientRect();return r.width>0&&r.height>0?el:null;}
+ function updateNav(){
+   if(clickedTab&&visibleTarget(clickedTab)){navSelect(clickedTab);return;}
+   clickedTab=null;
+   const nav=$('.market-nav'),offset=Math.max(0,nav?.getBoundingClientRect().bottom||0)+16;
+   const visible=tabs.map(tab=>({tab,el:visibleTarget(tab)})).filter(x=>x.el).map(x=>({...x,r:x.el.getBoundingClientRect()})).sort((a,b)=>a.r.top-b.r.top);
+   if(!visible.length)return;
+   let best=visible[0];for(const x of visible){if(x.r.top>offset)break;if(x.r.top>best.r.top+2||x.tab===selected)best=x;}
+   navSelect(best.tab);
+ }
+ function queueNav(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;updateNav();});}}
+ tabs.forEach(b=>b.addEventListener('click',()=>{
+   clickedTab=b;navSelect(b);
+   requestAnimationFrame(()=>{if(clickedTab!==b)return;const el=visibleTarget(b);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+ }));
+ function releaseNav(){clickedTab=null;}
+ window.addEventListener('wheel',releaseNav,{passive:true});window.addEventListener('touchmove',releaseNav,{passive:true});
+ window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target.closest('input,textarea,select,button,[contenteditable]'))releaseNav();});
+ window.addEventListener('pointerdown',e=>{if(e.clientX>=document.documentElement.clientWidth)releaseNav();},{passive:true});
+ window.addEventListener('scroll',queueNav,{passive:true});window.addEventListener('resize',()=>{releaseNav();queueNav();});
+ $$('.home-fold').forEach(d=>d.addEventListener('toggle',queueNav));navSelect(tabs.find(b=>b.classList.contains('is-current'))||tabs[0]);
  const fee=$('#fx-fee');function updateFee(){fee.style.setProperty('--fee-progress',(Number(fee.value)/Number(fee.max)*100)+'%');}fee?.addEventListener('input',updateFee);updateFee();window.addEventListener('load',updateFee);setTimeout(updateFee,300);
  function translate(){$$('[data-market-uk]').forEach(el=>el.textContent=t(el.dataset.marketUk,el.dataset.marketEn));render();}new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});
  let plotFrame=0;function schedulePlot(){if(!window.NbuHomeLite?.near('nbu-stocks'))return;if(!plotFrame)plotFrame=requestAnimationFrame(()=>{plotFrame=0;plot();});}if('ResizeObserver' in window)new ResizeObserver(schedulePlot).observe($('#market-chart-wrap'));else window.addEventListener('resize',schedulePlot);
