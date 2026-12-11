@@ -1,4 +1,5 @@
-const CACHE_NAME = 'nbu-rate-891f8d2d5e27';
+const CACHE_NAME = 'nbu-rate-a2b86585f888';
+const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -92,7 +93,7 @@ const FILES = [
   "./market-data.js?v=d258fbc130a2",
   "./market-page.js?v=d1ba902c6fea",
   "./market-pages.css?v=fd3f5f7138a2",
-  "./nbu-app.js?v=891f8d2d5e27",
+  "./nbu-app.js?v=a2b86585f888",
   "./original-crypto-map.js?v=b770921c298d",
   "./page-settings-init.js?v=4bff39f713b6",
   "./page-settings.js?v=7d44823c76c7",
@@ -145,7 +146,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(key =>
-      key.startsWith('nbu-rate-') && key !== CACHE_NAME
+      key.startsWith('nbu-rate-') && key !== CACHE_NAME && key !== HISTORY_DISK_CACHE
     ).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
