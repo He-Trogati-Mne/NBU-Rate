@@ -1,4 +1,3 @@
-/* QRCode for JavaScript, Kazuhiko Arase (2009), MIT; bundled from npm qrcode-terminal. */
 (function(){const mods={};const cache={};function require(id){if(cache[id])return cache[id].exports;const m={exports:{}};cache[id]=m;mods[id](m,m.exports,require);return m.exports;}
 mods["./QR8bitByte"]=function(module,exports,require){
 var QRMode = require('./QRMode');
