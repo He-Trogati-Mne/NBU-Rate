@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-fdf9ae2c94ee';
+const CACHE_NAME = 'nbu-rate-891f8d2d5e27';
 
 const MARKET_LOGOS = [
   './crypto-stocks/whitebit.svg',
@@ -17,8 +17,6 @@ const FILES = [
   ...MARKET_LOGOS,
   "./stock-logos/TSLA-color.svg",
   "./stock-logos/NVDA-color.svg",
-  "./crypto-stocks/TSLA.svg",
-  "./crypto-stocks/NVDA.svg",
   "./graphics/",
   "./browser-logos/firefox.webp",
   "./browser-logos/edge.webp",
@@ -94,7 +92,7 @@ const FILES = [
   "./market-data.js?v=d258fbc130a2",
   "./market-page.js?v=d1ba902c6fea",
   "./market-pages.css?v=fd3f5f7138a2",
-  "./nbu-app.js?v=6fb5ca62dc9a",
+  "./nbu-app.js?v=891f8d2d5e27",
   "./original-crypto-map.js?v=b770921c298d",
   "./page-settings-init.js?v=4bff39f713b6",
   "./page-settings.js?v=7d44823c76c7",
@@ -180,7 +178,6 @@ self.addEventListener('fetch', event => {
   if (request.mode !== 'navigate' && (STATIC_PATHS.has(url.pathname) || /\/(?:bank|flags|stock-logos|crypto-logos|crypto-stocks)\//.test(url.pathname))) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      // Only exact content-versioned URLs and existing immutable image paths use cache-first.
       const immutable = STATIC_ASSETS.has(url.href) || /\/(?:bank\/optimized|flags)\//.test(url.pathname);
       if (immutable) { const hit = await cache.match(request); if (hit) return hit; }
       try {
