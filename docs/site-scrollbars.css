@@ -1,5 +1,3 @@
-/* Shared scrollbars and controls */
-/* Same thin scrollbar as the home page. */
 :root{--nbu-scroll-thumb:var(--border-strong,color-mix(in srgb,var(--text,#a5afbb) 20%,var(--bg,#101214)))}
 *::-webkit-scrollbar{width:8px;height:8px}
 *::-webkit-scrollbar-track{background:transparent}
