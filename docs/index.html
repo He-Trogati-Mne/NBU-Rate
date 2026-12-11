@@ -69,6 +69,28 @@
 <link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
 <link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
 <link href="https://bank.gov.ua" rel="dns-prefetch"/>
+<link rel="preload" as="script" href="./chart.umd.min.js?v=e9b0f8751060" fetchpriority="high"/>
+<link rel="preload" as="script" href="./nbu-app.js?v=a2b86585f888" fetchpriority="high"/>
+<script id="nbu-history-boot">
+(()=>{
+  const key='nbu_site_history_v16', ttl=43200000;
+  const cutoff=new Date(Date.now()-8*86400000).toISOString().slice(0,10);
+  let cached=null, period='MAX';
+  try {
+    period=localStorage.getItem('nbu_site_chart_period_v1')||'MAX';
+    const c=JSON.parse(localStorage.getItem(key)||'null');
+    if(c?.formatVersion>=2 && Object.keys(c.data||{}).some(d=>d<cutoff))cached=c;
+  } catch(_) {}
+  const state=window.__nbuHistoryBoot={cached,request:null};
+  if(['1D','5D'].includes(period) || (cached && Date.now()-Number(cached.timestamp)<ttl))return;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  state.request=fetch('https://raw.githubusercontent.com/He-Trogati-Mne/nbu-rate-data/main/data/nbu-history.json',{
+    cache:'no-cache',signal:controller.signal,priority:'high'
+  }).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(timer));
+})();
+</script>
+
 <script>
     var safeLS = (function() {
         var ok = true;
@@ -276,7 +298,6 @@ img.crypto-icon:is([data-symbol="XRP"],[data-symbol="XLM"]){padding:3px!importan
 <link rel="stylesheet" href="/site-scrollbars.css?v=d6781013fcc8"><style id="fx-telegram-alert-style">.fx-telegram-alert{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-1)}.fx-telegram-alert-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;color:#229ed9;background:color-mix(in srgb,#229ed9 13%,transparent)}.fx-telegram-alert-icon svg{width:20px;height:20px}.fx-telegram-alert>div{min-width:0}.fx-telegram-alert strong{display:block;color:var(--text);font-size:13px;line-height:1.4}.fx-telegram-alert .fx-help{margin:4px 0 0;overflow-wrap:anywhere}.fx-telegram-alert{width:100%;box-sizing:border-box;text-decoration:none;color:var(--text);cursor:pointer;transition:background .15s,border-color .15s}.fx-telegram-alert>div{flex:1}.fx-telegram-alert:hover,.fx-telegram-alert:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface-1))}.fx-telegram-alert:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.fx-telegram-alert-action{display:flex;align-items:center;gap:5px;flex:none;font-size:12px;font-weight:750;color:var(--accent)}.fx-telegram-alert-action svg{width:16px;height:16px;flex:none}@media(max-width:540px){.fx-telegram-alert{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px 10px}.fx-telegram-alert-action{grid-column:2;justify-self:start}}</style>
 
 <style id="nbu-mobile-touch-targets">
-/* Keep the compact desktop stepper; give touch devices independent targets. */
 @media (max-width:700px), (pointer:coarse) {
   .fx-number-shell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
   .fx-number-shell input.fx-input[type=number]{padding-right:12px;min-height:48px;min-width:0;box-sizing:border-box}
@@ -452,7 +473,7 @@ html.nbu-intro-pending .nbu-launch-brand,html.nbu-intro-pending .nbu-launch-subt
 <button class="period-btn active" data-period="MAX">Макс.</button>
 </div><script>(function(){var b=[...document.querySelectorAll('#period-switcher [data-period]')];var v='MAX';try{var x=localStorage.getItem('nbu_site_chart_period_v1');if(b.some(function(e){return e.dataset.period===x}))v=x;}catch(e){}b.forEach(function(e){var a=e.dataset.period===v;e.classList.toggle('active',a);e.setAttribute('aria-pressed',String(a));});})();</script>
 <div aria-label="Графік історії валютного курсу" class="chart-container" id="chart-container" role="img">
-<canvas id="rateChart" style="visibility:hidden"></canvas><div class="fx-chart-notice visible" role="status">Завантаження вибраного періоду…</div>
+<canvas id="rateChart" style="visibility:hidden"></canvas><div class="fx-chart-notice" role="status">Завантаження вибраного періоду…</div>
 </div>
 <nav aria-label="Детальні курси / Detailed rates" class="market-context-links"><span data-market-en="More details:" data-market-uk="Докладніше:">Докладніше:</span><a data-market-en="Dollar" data-market-uk="Долар" href="./kurs-dolara/">Долар</a><a data-market-en="Euro" data-market-uk="Євро" href="./kurs-yevro/">Євро</a><a data-market-en="Zloty" data-market-uk="Злотий" href="./kurs-zlotoho/">Злотий</a><a data-market-en="Pound" data-market-uk="Фунт" href="./kurs-funta/">Фунт</a></nav>
 </section>
@@ -860,7 +881,7 @@ html.nbu-intro-pending .nbu-launch-brand,html.nbu-intro-pending .nbu-launch-subt
 <script defer="" src="./uah-compat.js?v=b243d484b5ef"></script>
 <script defer="" src="./chart-fallback.js?v=d69c8dc9c59f"></script>
 <script src="./home-lite.js?v=d845ade34208"></script>
-<script defer="" src="./nbu-app.js?v=891f8d2d5e27"></script>
+<script defer="" src="./nbu-app.js?v=a2b86585f888"></script>
 <script defer="" src="./select-ui.js?v=f426a58bf5fd"></script>
 <script defer="" src="./stocks-home.js?v=e52a1eaa0b5b"></script>
 <script id="nbu-pwa-auto-update">
