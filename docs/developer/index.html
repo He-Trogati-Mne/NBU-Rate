@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Курс НБУ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
-<style>html{background-color:var(--bg,#0e1012)}@media (display-mode:fullscreen),(display-mode:standalone){html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}}</style>
+<style id="nbu-pwa-safe-area">html{background-color:var(--bg,#0e1012)}@media (display-mode:fullscreen),(display-mode:standalone){html{background:transparent!important;padding:0!important}html body{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding-top:max(0px,env(safe-area-inset-top,0px))!important;padding-right:max(0px,env(safe-area-inset-right,0px))!important;padding-bottom:max(0px,env(safe-area-inset-bottom,0px))!important;padding-left:max(0px,env(safe-area-inset-left,0px))!important}}</style>
 <script src="/pwa-system-bars.js?v=67b245c7f411"></script>
 
 <title>He_Trogati_Mne — Розробник | NBU Rate</title>
@@ -95,7 +95,6 @@ body::after{z-index:-1;background:linear-gradient(180deg,transparent,color-mix(i
 :root[data-page-theme="light"] .panel{box-shadow:0 4px 18px rgba(15,20,25,.07)}
 @media(max-width:720px){.wrap{padding:0 17px}.hero h1{font-size:clamp(29px,7vw,44px)}.hero .intro,.panel p[data-en]{font-size:15px}.panel h2{font-size:21px}.hero .role,.back{font-size:14px}}
 
-/* v69: visible photograph in light themes, original NBU presets. */
 :root[data-page-theme="light"] body::before{opacity:.46;filter:blur(3px) saturate(.65)}
 :root[data-page-theme="light"] body::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 18%,transparent),color-mix(in srgb,var(--bg) 5%,transparent))}
 :root[data-page-theme="light"] .hero .intro,:root[data-page-theme="light"] .back,:root[data-page-theme="light"] .foot{color:var(--text)}
