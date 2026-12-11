@@ -1,2 +1,1 @@
-/* Local fallback. Replace with verified annual dataset when available. */
 globalThis.NbuTaxRates={schemaVersion:1,years:{'2026':{status:'verified',minimumWage:8647,livingWage:3328,pit:.18,military:.05,esv:.22,esvMaxMultiplier:20,fop1Max:.10,fop2Max:.20,fopMilitaryFixed:.10,fop3Military:.01,fop3NoVat:.05,fop3Vat:.03,fopLimits:[167,834,1167],sickRates:[.5,.6,.7,1],sickEmployerDays:5,averageMonthDays:30.44},'2027':{status:'pending'}}};
