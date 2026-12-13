@@ -13,8 +13,13 @@
 <br>
 
 [![Firefox](https://img.shields.io/badge/Firefox-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://addons.mozilla.org/ru/firefox/addon/nbu-rate/)
-[![Edge](https://img.shields.io/badge/Edge-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/nbu-rate/hjndboldkmconodmenmccdekhmnnlhbp)
+[![Edge](https://img.shields.io/badge/Edge-0078D7?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48IS0tISBGb250IEF3ZXNvbWUgRnJlZSA2LjcuMiBieSBAZm9udGF3ZXNvbWUgLSBodHRwczovL2ZvbnRhd2Vzb21lLmNvbSBMaWNlbnNlIC0gaHR0cHM6Ly9mb250YXdlc29tZS5jb20vbGljZW5zZS9mcmVlIChJY29uczogQ0MgQlkgNC4wLCBGb250czogU0lMIE9GTCAxLjEsIENvZGU6IE1JVCBMaWNlbnNlKSBDb3B5cmlnaHQgMjAyNCBGb250aWNvbnMsIEluYy4gLS0%2BPHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTEyMC4xIDM3LjQ0QzE2MS4xIDEyLjIzIDIwNy43LS43NzUzIDI1NSAuMDAxNkM0MjMgLjAwMTYgNTEyIDEyMy44IDUxMiAyMTkuNUM1MTEuOSAyNTIuMiA0OTkgMjgzLjQgNDc2LjEgMzA2LjdDNDUzLjIgMzI5LjkgNDIyLjEgMzQzLjIgMzg5LjQgMzQzLjdDMzE0LjIgMzQzLjcgMjk3LjkgMzIwLjYgMjk3LjkgMzExLjdDMjk3LjkgMzA3LjkgMjk5LjEgMzA1LjUgMzAyLjcgMzAyLjNMMzAzLjcgMzAxLjFMMzA0LjEgMjk5LjVDMzE0LjYgMjg4IDMyMCAyNzMuMyAzMjAgMjU3LjlDMzIwIDE3OS4yIDIzNy44IDExNS4yIDEzNiAxMTUuMkM5OC40NiAxMTQuOSA2MS40NiAxMjQuMSAyOC40OCAxNDIuMUM1NS40OCA4NC41OCAxMTEuMiA0NC41IDExOS44IDM4LjI4QzEyMC42IDM3LjczIDEyMC4xIDM3LjQ0IDEyMC4xIDM3LjQ0VjM3LjQ0ek0xMzUuNyAzNTUuNUMxMzQuMyAzODUuNSAxNDAuMyA0MTUuNSAxNTIuMSA0NDIuN0MxNjUuNyA0NjkuMSAxODQuOCA0OTMuNyAyMDguNiA1MTJDMTQ5LjEgNTAwLjUgOTcuMTEgNDY4LjEgNTkuMiA0MjIuN0MyMS4xMiAzNzYuMyAwIDMxOC40IDAgMjU3LjlDMCAyMDYuNyA2Mi40IDE2My41IDEzNiAxNjMuNUMxNzIuNiAxNjIuOSAyMDguNCAxNzQuNCAyMzcuOCAxOTYuMkwyMzQuMiAxOTcuNEMxODIuNyAyMTUgMTM1LjcgMjg4LjEgMTM1LjcgMzU1LjVWMzU1LjV6TTQ2OS44IDQwMEw0NjkuMSA0MDAuMUM0NTcuMyA0MTguOSA0NDMuMiA0MzUuMiA0MjYuOSA0NDkuNkMzOTYuMSA0NzcuNiAzNTguOCA0OTUuMSAzMTguMSA0OTkuNUMyOTkuNSA0OTkuOCAyODEuMyA0OTYuMyAyNjQuMyA0ODguMUMyMzguNyA0NzcuOCAyMTcuMiA0NTguMSAyMDIuNyA0MzUuMUMxODguMyA0MTEuMiAxODEuNiAzODMuNCAxODMuNyAzNTUuNUMxODMuMSAzMzUuNCAxODkuMSAzMTUuMiAxOTguNyAyOTcuM0MyMTIuNiAzMzAuNCAyMzYuMiAzNTguNiAyNjYuMyAzNzguMUMyOTYuNCAzOTcuNiAzMzEuOCA0MDcuNiAzNjcuNyA0MDYuN0MzOTguNyA0MDcgNDI5LjggNDAwIDQ1Ny45IDM4Ni4yTDQ1OS44IDM4NS4zQzQ2My43IDM4MyA0NjcuNSAzODEuNCA0NzEuNCAzODUuM0M0NzUuOSAzOTAuMiA0NzMuMiAzOTQuNSA0NzAuMiAzOTkuM0M0NzAgMzk5LjUgNDY5LjkgMzk5LjggNDY5LjggNDAwVjQwMHoiLz48L3N2Zz4%3D)](https://microsoftedge.microsoft.com/addons/detail/nbu-rate/hjndboldkmconodmenmccdekhmnnlhbp)
 [![Chrome](https://img.shields.io/badge/Chrome-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/%D0%BA%D1%83%D1%80%D1%81-%D0%BD%D0%B1%D1%83/llhcdbfoebdcmlfiojpjkbejdbopoggo)
+![Opera — на модерації](https://img.shields.io/badge/Opera-На_модерації-555555?style=for-the-badge&logo=opera&logoColor=white)
+
+<!-- Після публікації замініть рядок Opera на:
+[![Opera](https://img.shields.io/badge/Opera-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](PASTE_OPERA_ADDONS_URL_HERE)
+--> 
 
 <br>
 
@@ -34,7 +39,13 @@
 
 ---
 
-## Що нового у v3.0.0
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/info.svg" width="22" height="22" alt="" />&nbsp; Мета проєкту</h2>
+
+Мета NBU Rate — зробити валютні курси та фінансову інформацію доступними, зрозумілими й зручними для користувачів в Україні. Проєкт об’єднує браузерне розширення, вебсайт і додаткові фінансові інструменти для щоденних розрахунків.
+
+---
+
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/refresh.svg" width="22" height="22" alt="" />&nbsp; Що нового у v3.0.0</h2>
 
 Велике оновлення розширення! Представляємо новий дизайн Flow, зручніше керування валютами та розширені можливості персоналізації.
 
@@ -68,18 +79,18 @@
 
 ---
 
-## Можливості
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/tools.svg" width="22" height="22" alt="" />&nbsp; Можливості</h2>
 
 | Функція | Опис |
 |---|---|
-| Курси валют | НБУ — офіційні курси; ПриватБанк і monobank — купівля та продаж |
-| Конвертер | Розрахунок за курсом НБУ, швидкі суми, копіювання та збереження останніх параметрів |
-| Мультивалютний перегляд | Одночасний результат у кількох валютах; у Flow — власний список з додаванням і видаленням валют |
-| Банківський калькулятор | Порівняння доступних курсів купівлі та продажу, сума до та після ручної комісії, різниця між свіжими пропозиціями |
-| Пошук валют | За кодом або назвою, з прапорами та іконками металів |
-| Фонове оновлення | Кожні 30 хвилин; локальний кеш; обробка HTTP 429 |
-| Значок розширення | Поточний курс USD з обраного джерела |
-| Історія | Індикатори зміни курсів за наявності попередніх даних; локальна історія до 30 днів |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/rates.svg" width="16" height="16" alt="" />&nbsp; Курси валют | НБУ — офіційні курси; ПриватБанк і monobank — купівля та продаж |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/converter.svg" width="16" height="16" alt="" />&nbsp; Конвертер | Розрахунок за курсом НБУ, швидкі суми, копіювання та збереження останніх параметрів |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/calculator.svg" width="16" height="16" alt="" />&nbsp; Мультивалютний перегляд | Одночасний результат у кількох валютах; у Flow — власний список з додаванням і видаленням валют |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/banks.svg" width="16" height="16" alt="" />&nbsp; Банківський калькулятор | Порівняння доступних курсів купівлі та продажу, сума до та після ручної комісії, різниця між свіжими пропозиціями |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/search.svg" width="16" height="16" alt="" />&nbsp; Пошук валют | За кодом або назвою, з прапорами та іконками металів |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/refresh.svg" width="16" height="16" alt="" />&nbsp; Фонове оновлення | Кожні 30 хвилин; локальний кеш; обробка HTTP 429 |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/pwa.svg" width="16" height="16" alt="" />&nbsp; Значок розширення | Поточний курс USD з обраного джерела |
+| <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/history.svg" width="16" height="16" alt="" />&nbsp; Історія | Індикатори зміни курсів за наявності попередніх даних; локальна історія до 30 днів |
 
 **Валюти.** USD, EUR, GBP, PLN, CNY, CHF, JPY, CAD, AUD, TRY, SEK, NOK, DKK, CZK, HUF, RON, ILS, KRW, SGD, HKD, NZD, MXN, INR, TND, EGP, DZD, AED, SAR, AZN, GEL, KZT, MYR, THB, MDL, ZAR, RSD, XDR та інші доступні в API НБУ. Дорогоцінні метали: золото (XAU), срібло (XAG), платина (XPT), паладій (XPD). Доступність курсів залежить від джерела.
 
@@ -93,13 +104,17 @@
 
 ---
 
-## Встановлення
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/download.svg" width="22" height="22" alt="" />&nbsp; Встановлення</h2>
 
-**Firefox** · [addons.mozilla.org/nbu-rate](https://addons.mozilla.org/ru/firefox/addon/nbu-rate/)
+<img src="docs/browser-logos/firefox.webp" width="22" height="22" alt="" />&nbsp; **Firefox** · [addons.mozilla.org/nbu-rate](https://addons.mozilla.org/ru/firefox/addon/nbu-rate/)
 
-**Edge** · [microsoftedge.microsoft.com/nbu-rate](https://microsoftedge.microsoft.com/addons/detail/nbu-rate/hjndboldkmconodmenmccdekhmnnlhbp)
+<img src="docs/browser-logos/edge.webp" width="22" height="22" alt="" />&nbsp; **Edge** · [microsoftedge.microsoft.com/nbu-rate](https://microsoftedge.microsoft.com/addons/detail/nbu-rate/hjndboldkmconodmenmccdekhmnnlhbp)
 
-**Chrome** · [chromewebstore.google.com](https://chromewebstore.google.com/detail/%D0%BA%D1%83%D1%80%D1%81-%D0%BD%D0%B1%D1%83/llhcdbfoebdcmlfiojpjkbejdbopoggo)
+<img src="docs/browser-logos/chrome.webp" width="22" height="22" alt="" />&nbsp; **Chrome** · [chromewebstore.google.com](https://chromewebstore.google.com/detail/%D0%BA%D1%83%D1%80%D1%81-%D0%BD%D0%B1%D1%83/llhcdbfoebdcmlfiojpjkbejdbopoggo)
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/4/49/Opera_2015_icon.svg" width="22" height="22" alt="" />&nbsp; **Opera** · На модерації, поки недоступно.
+
+<!-- Після публікації замініть рядок Opera на: <img src="https://upload.wikimedia.org/wikipedia/commons/4/49/Opera_2015_icon.svg" width="22" height="22" alt="" />&nbsp; **Opera** · [Opera Add-ons](PASTE_OPERA_ADDONS_URL_HERE) -->
 
 <details>
 <summary>Встановлення вручну</summary>
@@ -118,7 +133,7 @@
 
 ---
 
-## Використання
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/converter.svg" width="22" height="22" alt="" />&nbsp; Використання</h2>
 
 ### Курси
 
@@ -140,7 +155,7 @@
 
 ---
 
-## Структура розширення
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/code.svg" width="22" height="22" alt="" />&nbsp; Структура розширення</h2>
 
 ```text
 nbu-rate-extension/
@@ -164,7 +179,7 @@ nbu-rate-extension/
 └── icon16/32/48/128.png         Іконки розширення
 ```
 
-## Вебсайт проєкту
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/web.svg" width="22" height="22" alt="" />&nbsp; Вебсайт проєкту</h2>
 
 [nbu-rate.info](https://nbu-rate.info/) — окремий вебсервіс із валютним конвертером, курсами банків, історичними графіками, криптовалютами, акціями українських та світових компаній і історичним калькулятором «А що, якби купили тоді?».
 
@@ -172,9 +187,11 @@ nbu-rate-extension/
 
 Резервна адреса: [GitHub Pages](https://he-trogati-mne.github.io/NBU-Rate/).
 
+<p align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/telegram.svg" width="16" height="16" alt="" /> <a href="https://t.me/NBURateInfoBot">Telegram-бот</a> &nbsp;·&nbsp; <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/database.svg" width="16" height="16" alt="" /> <a href="https://github.com/He-Trogati-Mne/nbu-rate-data">NBU Rate Data</a> &nbsp;·&nbsp; <img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/tools.svg" width="16" height="16" alt="" /> <a href="https://github.com/He-Trogati-Mne/NBU-Rate-icons">NBU Rate Icons</a></p>
+
 ---
 
-## Технології
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/javascript.svg" width="22" height="22" alt="" />&nbsp; Технології</h2>
 
 **Manifest V3** — сучасний стандарт браузерних розширень
 
@@ -196,7 +213,7 @@ nbu-rate-extension/
 
 ---
 
-## Дозволи
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/privacy.svg" width="22" height="22" alt="" />&nbsp; Дозволи</h2>
 
 | Дозвіл | Навіщо |
 |---|---|
@@ -211,7 +228,7 @@ nbu-rate-extension/
 
 ---
 
-## Приватність
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/privacy.svg" width="22" height="22" alt="" />&nbsp; Приватність</h2>
 
 Розширення не збирає персональні дані та не використовує аналітику, рекламу чи відстеження користувачів. Налаштування зберігаються через `chrome.storage.sync` та можуть синхронізуватися через акаунт браузера. Кеш курсів, історія й параметри калькуляторів зберігаються через `chrome.storage.local`.
 
@@ -226,11 +243,11 @@ https://api.github.com/repos/He-Trogati-Mne/NBU-Rate/releases
 
 Прапори та логотипи зберігаються локально. Зазначені твердження стосуються саме розширення, а не окремого вебсайту чи зовнішніх сервісів, на які ведуть посилання.
 
-Детальніше — [політика конфіденційності](https://nbu-rate.info/#privacy).
+Детальніше — [політика конфіденційності](https://nbu-rate.info/privacy/).
 
 ---
 
-## Roadmap
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/automation.svg" width="22" height="22" alt="" />&nbsp; Roadmap</h2>
 
 **Готово**
 
@@ -261,14 +278,14 @@ https://api.github.com/repos/He-Trogati-Mne/NBU-Rate/releases
 
 **У планах**
 
-- [ ] Публікація в Opera Add-ons
+- [ ] Публікація в Opera Add-ons — на модерації
 - [ ] Сповіщення при різкій зміні курсу
 - [ ] Експорт та імпорт налаштувань у JSON
 - [ ] Доповнення перекладів інтерфейсу та нові локалізації
 
 ---
 
-## Як долучитися
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/github.svg" width="22" height="22" alt="" />&nbsp; Як долучитися</h2>
 
 1. Форкніть репозиторій
 2. Створіть гілку: `git checkout -b feature/amazing-feature`
@@ -280,7 +297,7 @@ https://api.github.com/repos/He-Trogati-Mne/NBU-Rate/releases
 
 ---
 
-## Ліцензія
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/info.svg" width="22" height="22" alt="" />&nbsp; Ліцензія</h2>
 
 Проєкт розповсюджується під **GNU General Public License v3.0**.
 
@@ -303,8 +320,5 @@ https://api.github.com/repos/He-Trogati-Mne/NBU-Rate/releases
 **Зроблено в Україні**
 
 <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Ukraine.svg/60px-Flag_of_Ukraine.svg.png" alt="Ukraine" />
-
-</div>
-
 
 </div>
