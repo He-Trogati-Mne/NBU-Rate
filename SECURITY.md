@@ -1,198 +1,128 @@
 <div align="center">
-
-# Політика безпеки
-
-**Курс НБУ** — браузерне розширення для перегляду офіційних курсів валют Національного банку України.
-
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-brightgreen?style=flat-square)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![Privacy](https://img.shields.io/badge/Privacy-no%20tracking-success?style=flat-square)](#приватність)
-[![Responsible Disclosure](https://img.shields.io/badge/Disclosure-responsible-blueviolet?style=flat-square)](#як-повідомити-про-вразливість)
-
-<sub>Дякуємо, що допомагаєте зробити розширення безпечнішим.</sub>
-
+  <a href="https://nbu-rate.info/"><img src="nbu-rate-extension/icon128.png" width="80" height="80" alt="NBU Rate"></a>
+  <h1><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/privacy.svg" width="26" height="26" alt=""> Політика безпеки</h1>
+  <p><strong>NBU Rate — курси валют, фінансові ринки та інструменти.</strong></p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL_v3-1a73e8?style=flat-square" alt="GPL v3"></a>
+  <img src="https://img.shields.io/badge/Manifest-V3-1a73e8?style=flat-square" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/Disclosure-Responsible-1a73e8?style=flat-square" alt="Responsible disclosure">
+  <p><a href="https://nbu-rate.info/">Вебсайт</a> · <a href="https://github.com/He-Trogati-Mne/NBU-Rate/releases">Релізи</a> · <a href="#english-version">English</a></p>
 </div>
 
 ---
 
-## Підтримувані версії
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/info.svg" width="22" alt=""> Підтримувані версії</h2>
 
-Оновлення безпеки випускаються лише для **останньої опублікованої версії**.
+| Компонент | Підтримка |
+| :--- | :---: |
+| Остання стабільна версія розширення (Chrome, Edge, Firefox) | Так |
+| Opera | Після офіційної публікації |
+| Вебсайт nbu-rate.info та код у `main` | Так |
+| Попередні версії розширення | Не підтримуються окремо |
+| Експериментальні збірки | Без гарантій підтримки |
 
-| Версія | Статус |
-|:---|:---:|
-| Остання в магазині (Edge · Firefox) | Підтримується |
-| Збірки з гілки `main` | Підтримується |
-| Попередні версії | Не підтримуються |
+Використовуйте останню доступну офіційну збірку. Версії в магазинах можуть відрізнятися через модерацію.
 
-> Якщо ви на старій версії — просто оновіться до актуальної.
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/privacy.svg" width="22" alt=""> Як повідомити про вразливість</h2>
 
----
+> **Не створюйте публічний Issue або Discussion із деталями невиправленої вразливості, токенами чи персональними даними.**
 
-## Як повідомити про вразливість
+1. Відкрийте [Security → Report a vulnerability](https://github.com/He-Trogati-Mne/NBU-Rate/security/advisories/new), якщо приватні звіти увімкнено.
+2. Опишіть проблему та надайте мінімальний безпечний приклад відтворення.
+3. Якщо приватна форма недоступна, попросіть розробника надати приватний канал зв'язку через [профіль GitHub](https://github.com/He-Trogati-Mne) або [Issues](https://github.com/He-Trogati-Mne/NBU-Rate/issues/new), не розкриваючи деталей проблеми. Використовуйте електронну адресу лише якщо її опубліковано самим розробником.
 
-> **Будь ласка, не створюйте публічний Issue для проблем безпеки.**
-> Публічне розкриття до виправлення може нашкодити користувачам.
+Для проблем збору даних, парсерів або цілісності JSON у окремому репозиторії звертайтеся до [nbu-rate-data](https://github.com/He-Trogati-Mne/nbu-rate-data/security). Для бібліотеки SVG — до [NBU-Rate-icons](https://github.com/He-Trogati-Mne/NBU-Rate-icons/security). Якщо приватний канал там недоступний, використовуйте описаний вище спосіб зв'язку.
 
-Обери зручний приватний канал:
+### Що додати до звіту
 
-### 1. GitHub Private Vulnerability Reporting — рекомендовано
+| Параметр | Опис |
+| :--- | :--- |
+| Компонент | Вебсайт, розширення, PWA, інтеграція API або автоматизація |
+| Версія | Версія розширення, браузер, ОС, commit SHA або URL |
+| Відтворення | Безпечні кроки, мінімальний приклад та передумови |
+| Вплив | Які дані, користувачі або функції можуть постраждати |
+| Докази | Знеособлені логи, скріншоти або PoC без реальних секретів |
+| Виправлення | Пропозиція, якщо є |
+| Подяка | Чи бажаєте ви публічної згадки після виправлення |
 
-1. Відкрий вкладку [**Security**](https://github.com/He-Trogati-Mne/NBU-Rate/security) репозиторію
-2. Натисни **«Report a vulnerability»**
-3. Заповни форму — створиться приватний advisory, видимий лише мейнтейнеру
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/tools.svg" width="22" alt=""> Сфера безпеки</h2>
 
-### 2. Email
+До звітів про безпеку належать, зокрема, XSS, небезпечна обробка JSON/HTML, виконання неперевіреного коду, витік секретів, обхід дозволів, підміна фінансових даних, ризики залежностей, кешу PWA та GitHub Actions.
 
-Якщо GitHub недоступний — напиши на адресу з профілю [@He-Trogati-Mne](https://github.com/He-Trogati-Mne) з темою:
+Звичайні затримки синхронізації, помилки верстки, відсутність окремого курсу, обмеження сторонніх API або несумісність зі старим браузером зазвичай є функціональними проблемами. Для них використовуйте [Issues](https://github.com/He-Trogati-Mne/NBU-Rate/issues). Якщо проблема має вплив на безпеку або цілісність даних, повідомляйте приватно.
 
-```
-[SECURITY] NBU-Rate — короткий опис проблеми
-```
+### Відповідальне дослідження
 
----
+- Тестуйте лише власні локальні копії та системи, на які маєте дозвіл.
+- Не отримуйте доступу до чужих акаунтів, секретів чи персональних даних; не змінюйте робочі JSON та не порушуйте доступність сервісу.
+- Не проводьте навантажувальні тести, сканування сторонніх банків або бірж від імені NBU Rate.
+- Зупиніть перевірку, щойно підтвердили проблему; узгодьте розкриття з розробником.
 
-## Що варто вказати у звіті
+### Орієнтовні строки
 
-Чим детальніше — тим швидше виправлення.
+| Етап | Цільовий строк |
+| :--- | :--- |
+| Підтвердження отримання | До 72 годин |
+| Первинна оцінка | До 7 днів |
+| Виправлення критичних проблем | За можливості до 30 днів |
+| Публічне повідомлення | За узгодженням після підготовки виправлення |
 
-| Пункт | Опис |
-|:---|:---|
-| **Тип вразливості** | XSS, injection, витік даних, обхід дозволів, supply chain… |
-| **Версія + браузер** | Наприклад: v1.2.3 · Edge 130 |
-| **Кроки відтворення** | Покроково, з мінімальним прикладом |
-| **Очікувано / фактично** | Що мало статись і що сталось |
-| **Вплив** | Що саме може зробити атакуючий |
-| **Proof of Concept** | Код, скріншот, відео або PoC-репозиторій |
-| **Пропозиція фіксу** | Якщо є — буде дуже до речі |
-| **Атрибуція** | Як вас згадати у подяках |
+NBU Rate — незалежний проєкт. Це орієнтири, а не гарантований SLA. Строки залежать від складності проблеми та доступності розробника.
 
----
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/code.svg" width="22" alt=""> Архітектура та дозволи</h2>
 
-## Що НЕ є вразливістю
+Розширення v3.0.0 використовує Manifest V3, JavaScript, фонове оновлення курсів, локальні ресурси й браузерне сховище. Нижче наведено дозволи за збереженим маніфестом основної збірки v3.0.0; окремі збірки для магазинів можуть відрізнятися.
 
-Щоб не витрачати час одне одного — ось що **не** вважається проблемою безпеки в цьому проєкті:
+| Дозвіл | Призначення |
+| :--- | :--- |
+| `storage` | Налаштування, кеш, історія та параметри розрахунків |
+| `alarms` | Планування фонового оновлення кожні 30 хвилин |
+| `https://bank.gov.ua/*` | Офіційні курси НБУ |
+| `https://api.privatbank.ua/*` | Публічні курси ПриватБанку |
+| `https://api.monobank.ua/*` | Публічні курси monobank |
+| `https://api.github.com/*` | Публічні примітки до релізів |
 
-| Не є вразливістю | Чому |
-|:---|:---|
-| Відсутність CSP на `bank.gov.ua` | Це не наш домен — ми лише читаємо публічний JSON |
-| Запит до API НБУ | Це єдина задокументована функція розширення |
-| Зберігання в `chrome.storage.sync` | Синхронізація під акаунтом користувача — задокументована поведінка |
-| Неточні курси | Дані надходять напряму з офіційного API НБУ |
-| Відсутність аналітики / трекінгу | Це свідома характеристика, а не недолік |
-| «Не працює на старому Edge» | Обмеження сумісності, а не безпека |
+У перевіреному маніфесті немає `tabs`, `history`, `bookmarks` або `content_scripts`. Нові дозволи мають бути обґрунтовані у Pull Request.
 
-> Сумніваєтесь? Краще повідомте — ми розберемось.
+Для вебсайту та автоматизації застосовуйте мінімальні привілеї, перевірку вхідних даних, безпечне відображення тексту, контроль сторонніх ресурсів і залежностей. Секрети GitHub Actions, токени бота та ключі API не повинні зберігатися у відкритому коді, клієнтському JavaScript або логах. Публічний JSON не є сховищем секретів.
 
----
+<h2 align="center"><img src="https://raw.githubusercontent.com/He-Trogati-Mne/NBU-Rate-icons/main/svg/privacy.svg" width="22" alt=""> Приватність</h2>
 
-## Наші зобов'язання
+Розширення призначено для отримання публічних курсів і розрахунків, а не для збору історії переглядів. Налаштування можуть синхронізуватися через браузерний акаунт (`chrome.storage.sync`), а кеш та історія курсів зберігаються локально (`chrome.storage.local`). Мережеві запити до API можуть передавати звичайні технічні метадані відповідним сервісам.
 
-| Етап | Час |
-|:---|:---:|
-| Підтвердити отримання звіту | до **72 годин** |
-| Первинна оцінка та статус | до **7 днів** |
-| Виправлення критичних проблем | до **30 днів** |
-| Публічне розкриття (advisory) | після фіксу, за узгодженням |
+Вебсайт, Telegram-бот та сторонні сервіси мають окремі умови роботи. Детальніше — [політика конфіденційності NBU Rate](https://nbu-rate.info/privacy/) та [README](README.md).
 
-> Ми поважаємо **responsible disclosure** і просимо не розкривати деталі публічно до випуску виправлення.
+### Подяки та ліцензія
 
----
+Дякуємо дослідникам, які відповідально повідомляють про проблеми. Публічна згадка можлива за згодою автора звіту. Винагорода за звіт не гарантується.
 
-## Модель загроз
-
-Розширення має **мінімальну поверхню атаки** завдяки архітектурним рішенням.
-
-### Що ми робимо
-
-- **Manifest V3** — сучасний стандарт із суворішими обмеженнями, ніж MV2
-- **Service Worker** замість постійного background page — менше часу виконання
-- **Vanilla JS** — жодних сторонніх бібліотек, бандлерів чи npm-залежностей
-- **Inline SVG** для прапорів — без зовнішніх CDN та запитів
-- **Мінімум дозволів** — `storage`, `alarms` та доступ до `bank.gov.ua`
-- **Єдиний зовнішній запит** — офіційний API НБУ:
-
-  ```
-  https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json
-  ```
-
-### Чого ми НЕ робимо
-
-- Не виконуємо код ззовні (`eval`, `new Function`, remote scripts)
-- Не завантажуємо віддалені ресурси (шрифти, скрипти, CSS)
-- Не використовуємо аналітику, трекери, рекламу
-- Не надсилаємо жодних даних користувача на сторонні сервери
-- Не маємо npm-залежностей, які можна скомпрометувати
-
-### Дозволи та їх межі
-
-| Дозвіл | Що дозволяє | Що НЕ дозволяє |
-|:---|:---|:---|
-| `storage` | Читати/писати власні налаштування | Читати дані інших розширень чи вкладок |
-| `alarms` | Планувати оновлення раз на годину | Виконувати код у фоні без обмежень |
-| `https://bank.gov.ua/*` | Читати публічний JSON курсів | Читати інші сайти, кукі, історію |
-
-**Розширення не має доступу до:**
-
-- вкладок (`tabs`), історії (`history`), закладок (`bookmarks`)
-- буфера обміну (`clipboardRead` / `clipboardWrite` без дії користувача)
-- файлової системи (`downloads`, `fileSystem`)
-- камери, мікрофона, геолокації
-- вмісту сторінок (`content_scripts` відсутні)
+Код поширюється за умовами [GNU GPL v3.0](LICENSE). Сторонні ресурси можуть мати окремі ліцензії.
 
 ---
 
-## Приватність
+<a name="english-version"></a>
+<details>
+<summary><img src="https://flagcdn.com/w40/gb.png" width="22" alt=""> <strong>English version</strong></summary>
 
-Детальніше — у розділі **«Приватність»** файлу [README.md](README.md).
+## Security policy
 
-Коротко:
+NBU Rate covers the website, browser extensions and their integrations. Security support targets the latest stable published extension releases, the production website and the main branch. Opera is supported after publication; older releases and experimental builds are not separately supported.
 
-- **Жодної аналітики, трекінгу чи реклами**
-- Усі налаштування — **локально** (`chrome.storage.sync`), синхронізація під акаунтом користувача
-- **Єдиний зовнішній запит** — офіційний API НБУ
-- Розширення **не збирає** персональних даних
+**Report vulnerabilities privately** using [GitHub private vulnerability reporting](https://github.com/He-Trogati-Mne/NBU-Rate/security/advisories/new), when enabled. If unavailable, ask the maintainer for a private contact channel via their [GitHub profile](https://github.com/He-Trogati-Mne) or a public issue containing no vulnerability details. Never disclose secrets or unpatched exploit details in public issues or discussions.
 
----
+Include the component, version, browser/OS or commit, safe reproduction steps, impact, sanitized evidence, suggested fix and attribution preference. Report data-collection or SVG-specific issues to the corresponding repositories. Ordinary functional bugs belong in Issues unless they affect security or data integrity.
 
-## Ланцюг постачання (Supply Chain)
+Test only authorized systems; do not access other users' data, alter production datasets or disrupt services. Coordinate disclosure with the maintainer. Target response times are 72 hours for acknowledgment, seven days for initial assessment and, where feasible, 30 days for critical fixes. These are goals, not guaranteed service levels. No bounty is promised.
 
-Проєкт **навмисно** не має зовнішніх залежностей:
+The reviewed v3.0.0 extension manifest declares `storage`, `alarms` and host access to NBU, PrivatBank, monobank and GitHub APIs. Store-specific builds may differ. Keep permissions minimal, validate untrusted data, review dependencies and keep credentials out of public code and logs. Browser settings may sync via the browser account; cached rates and history are stored locally. The website, bot and third-party services have separate privacy considerations.
 
-- Немає `package.json`, `node_modules`, bundler'ів
-- Немає CDN-ресурсів
-- Немає віддаленого коду (RCE неможливий)
-- Увесь код — у репозиторії, відкритий для аудиту
+See the [privacy policy](https://nbu-rate.info/privacy/) and [GPL-3.0 license](LICENSE).
 
-> Це означає, що скомпрометувати розширення через сторонню бібліотеку **неможливо** — такої бібліотеки просто немає.
-
----
-
-## Подяки
-
-Ми вдячні дослідникам безпеки, які відповідально повідомляють про проблеми.
-Імена авторів звітів буде додано сюди (за їхньою згодою) після випуску виправлення.
-
-<!--
-Приклад:
-- [@username](https://github.com/username) — XSS у полі кастомного кольору (v1.2.3)
--->
-
----
-
-## Ліцензія
-
-Цей проєкт розповсюджується під **GNU General Public License v3.0**.
-Повний текст — у файлі [LICENSE](LICENSE).
+</details>
 
 ---
 
 <div align="center">
-
-**Зроблено в Україні**
-
-<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Ukraine.svg/60px-Flag_of_Ukraine.svg.png" alt="Ukraine" />
-
-<sub>Дякуємо за відповідальне ставлення до безпеки.</sub>
-
+  <img src="https://flagcdn.com/w40/ua.png" width="22" alt="Україна">
+  <p><strong>NBU Rate — український незалежний проєкт</strong></p>
+  <a href="https://nbu-rate.info/">nbu-rate.info</a>
 </div>
