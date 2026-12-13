@@ -322,3 +322,4 @@ https://api.github.com/repos/He-Trogati-Mne/NBU-Rate/releases
 <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Ukraine.svg/60px-Flag_of_Ukraine.svg.png" alt="Ukraine" />
 
 </div>
+t
