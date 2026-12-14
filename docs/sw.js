@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-a2b86585f888';
+const CACHE_NAME = 'nbu-rate-da261214c045';
 const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
 
 const MARKET_LOGOS = [
@@ -75,6 +75,7 @@ const FILES = [
   "./chart.umd.min.js?v=e9b0f8751060",
   "./cities/settlements.css?v=c67d9cd0f0f4",
   "./cities/settlements.js?v=97247cd2f607",
+  "./cities/exchanger-directory.js?v=da261214c045",
   "./company-profiles.css?v=026ff1a8f5d9",
   "./company-profiles.js?v=d7ca9e4c36b0",
   "./developer/code-background.css?v=287b5638452e",
@@ -93,7 +94,7 @@ const FILES = [
   "./market-data.js?v=d258fbc130a2",
   "./market-page.js?v=d1ba902c6fea",
   "./market-pages.css?v=fd3f5f7138a2",
-  "./nbu-app.js?v=a2b86585f888",
+  "./nbu-app.js?v=da261214c045",
   "./original-crypto-map.js?v=b770921c298d",
   "./page-settings-init.js?v=4bff39f713b6",
   "./page-settings.js?v=7d44823c76c7",
