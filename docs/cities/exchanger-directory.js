@@ -1,0 +1,17 @@
+/* Address directory only — no inferred exchange rates. */
+(()=>{'use strict';
+ const base='https://raw.githubusercontent.com/He-Trogati-Mne/nbu-rate-data/main/data/city-exchangers.json';
+ const root=document.querySelector('#city-rates'),title=document.querySelector('#city-title'),currency=document.querySelector('#currency');if(!root||!title||!currency)return;
+ const panel=document.createElement('section');panel.className='regional-local-section';panel.id='exchanger-directory';root.after(panel);
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ const norm=s=>String(s||'').normalize('NFC').toLocaleLowerCase('uk').replace(/[’ʼ`']/g,"'").trim();
+ let data=null,error=false,last='';
+ const render=()=>{const en=window.NbuPage?.lang()==='en',t=(u,e)=>en?e:u;const selection=window.NbuSettlements?.selectedPlace();const place=selection?.name||title.textContent;const c=currency.value;const key=JSON.stringify([place,selection?.type,c,en,data===null,error]);if(key===last)return;last=key;
+  const rows=(data||[]).filter(r=>(!selection||selection.type==='M')&&norm(r.settlement)===norm(place)&&Array.isArray(r.currencies)&&r.currencies.includes(c));panel.replaceChildren();const header=el('div',undefined,'regional-local-head');header.append(el('h3',t('Адреси обмінників','Exchange office addresses')),el('span',data?String(rows.length):'…','regional-local-count'));panel.append(header);
+  panel.append(el('p',t('Довідник оголошень, не котирування. Перевіряйте ліцензію, графік роботи та наявність валюти.','Listing directory, not exchange rates. Verify licence, opening hours and currency availability.'),'muted'));
+  if(!rows.length){panel.append(el('p',error?t('Каталог тимчасово недоступний.','Directory temporarily unavailable.'):data?t('Адреси для обраного міста та валюти ще не знайдено.','No addresses found for this city and currency yet.'):t('Завантаження…','Loading…'),'regional-local-empty'));return;}
+  const list=el('ul');list.style.cssText='list-style:none;padding:0;margin:0;display:grid;gap:8px';for(const r of rows){const item=el('li');item.style.cssText='padding:10px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.25));overflow-wrap:anywhere';item.append(el('strong',r.address));const dt=new Date(r.lastSeenAt);const meta=el('p',`${r.currencies.join(' · ')}${Number.isFinite(+dt)?' · '+dt.toLocaleDateString(en?'en-GB':'uk-UA',{timeZone:'Europe/Kyiv'}):''}`,'muted');meta.style.margin='4px 0';item.append(meta);const url=r.sources?.find(s=>typeof s==='string'&&s.includes('/'+c.toLowerCase()+'/')&&/^https:\/\/minfin\.com\.ua\/ua\/currency\/auction\/exchanger\/[a-z]{3}\/(?:buy|sell)\/[a-z0-9-]+\/$/.test(s));if(url){const a=el('a',t('Оригінал оголошення','Original listing'));a.href=url;a.target='_blank';a.rel='noopener noreferrer';item.append(a);}list.append(item);}panel.append(list);
+ };
+ const observer=new MutationObserver(render);observer.observe(title,{childList:true,characterData:true,subtree:true});observer.observe(root,{childList:true});currency.addEventListener('change',render);document.addEventListener('click',()=>queueMicrotask(render));render();
+ fetch(base,{cache:'no-cache',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(j=>{if(!Array.isArray(j.data))throw Error('Invalid directory');data=j.data;last='';render();}).catch(()=>{error=true;last='';render();});
+})();
