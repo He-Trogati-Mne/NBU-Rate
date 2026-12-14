@@ -32,7 +32,7 @@
             CAD:'ca', AUD:'au', TRY:'tr', SEK:'se', NOK:'no', DKK:'dk', CZK:'cz',
             HUF:'hu', RON:'ro', ILS:'il', KRW:'kr', SGD:'sg', HKD:'hk', NZD:'nz',
             MXN:'mx', INR:'in', TND:'tn', EGP:'eg', DZD:'dz', AED:'ae', SAR:'sa',
-            AZN:'az', GEL:'ge', KZT:'kz', MYR:'my', THB:'th', MDL:'md', ZAR:'za', RSD:'rs'
+            AZN:'az', GEL:'ge', KZT:'kz', MYR:'my', THB:'th', MDL:'md', ZAR:'za', RSD:'rs', BDT:'bd', IDR:'id', LBP:'lb', VND:'vn'
         };
         const METAL_COLORS = { XAU:'#D4AF37', XAG:'#8a8a8a', XPT:'#D8D8DC', XPD:'#B8BCC8', XDR:'#7C83B8' };
 
@@ -51,7 +51,7 @@
             'USD','EUR','GBP','PLN','CNY','CHF','JPY','CAD','AUD','TRY',
             'SEK','NOK','DKK','CZK','HUF','RON','ILS','KRW','SGD','HKD',
             'NZD','MXN','INR','TND','EGP','DZD','AED','SAR','AZN','GEL',
-            'KZT','MYR','THB','MDL','ZAR','RSD','XDR','XAU','XAG','XPT','XPD'
+            'KZT','MYR','THB','MDL','ZAR','RSD','BDT','IDR','LBP','VND','XDR','XAU','XAG','XPT','XPD'
         ];
 
         const CARD_RATE_ORDER = ['USD', 'EUR', 'GBP', 'PLN'];
@@ -139,7 +139,7 @@
                 CZK:'Чеська крона', HUF:'Угорський форинт', RON:'Румунський лей', ILS:'Ізраїльський шекель', KRW:'Південнокорейська вона', SGD:'Сінгапурський долар',
                 HKD:'Гонконгський долар', NZD:'Новозеландський долар', MXN:'Мексиканське песо', INR:'Індійська рупія', TND:'Туніський динар', EGP:'Єгипетський фунт',
                 DZD:'Алжирський динар', AED:'Дирхам ОАЕ', SAR:'Саудівський ріял', AZN:'Азербайджанський манат', GEL:'Грузинський ларі', KZT:'Казахстанський теньге', MYR:'Малайзійський ринггіт', THB:'Таїландський бат',
-                MDL:'Молдовський лей', ZAR:'Південноафриканський ренд', RSD:'Сербський динар', XDR:'СПЗ (спеціальні права запозичення)', XAU:'Золото (тройська унція)', XAG:'Срібло (тройська унція)', XPT:'Платина (тройська унція)', XPD:'Паладій (тройська унція)', UAH:'Українська гривня'
+                MDL:'Молдовський лей', ZAR:'Південноафриканський ренд', RSD:'Сербський динар', BDT:'Бангладеська така', IDR:'Індонезійська рупія', LBP:'Ліванський фунт', VND:'В’єтнамський донг', XDR:'СПЗ (спеціальні права запозичення)', XAU:'Золото (тройська унція)', XAG:'Срібло (тройська унція)', XPT:'Платина (тройська унція)', XPD:'Паладій (тройська унція)', UAH:'Українська гривня'
             },
             en: {
                 hero_title: 'NBU Rate', hero_subtitle: 'Official exchange rates, converter and history since 2003',
@@ -167,7 +167,7 @@
                 CZK:'Czech Koruna', HUF:'Hungarian Forint', RON:'Romanian Leu', ILS:'Israeli Shekel', KRW:'South Korean Won', SGD:'Singapore Dollar',
                 HKD:'Hong Kong Dollar', NZD:'New Zealand Dollar', MXN:'Mexican Peso', INR:'Indian Rupee', TND:'Tunisian Dinar', EGP:'Egyptian Pound',
                 DZD:'Algerian Dinar', AED:'UAE Dirham', SAR:'Saudi Riyal', AZN:'Azerbaijani Manat', GEL:'Georgian Lari', KZT:'Kazakhstani Tenge',
-                MYR:'Malaysian Ringgit', THB:'Thai Baht', MDL:'Moldovan Leu', ZAR:'South African Rand', RSD:'Serbian Dinar', XDR:'SDR (Special Drawing Rights)',
+                MYR:'Malaysian Ringgit', THB:'Thai Baht', MDL:'Moldovan Leu', ZAR:'South African Rand', RSD:'Serbian Dinar', BDT:'Bangladeshi Taka', IDR:'Indonesian Rupiah', LBP:'Lebanese Pound', VND:'Vietnamese Dong', XDR:'SDR (Special Drawing Rights)',
                 XAU:'Gold (troy ounce)', XAG:'Silver (troy ounce)', XPT:'Platinum (troy ounce)', XPD:'Palladium (troy ounce)', UAH:'Ukrainian Hryvnia'
             }
         };
@@ -199,7 +199,7 @@
         const CACHE_KEY_PREFIX = 'nbu_site_cache_';
         const CACHE_TTL = 15 * 60 * 1000;
         const HISTORY_CACHE_KEY = 'nbu_site_history_v16';
-        const HISTORY_CACHE_TTL = 12 * 60 * 60 * 1000;
+        const HISTORY_CACHE_TTL = 30 * 60 * 1000;
         const HISTORY_FORMAT_VERSION = 2;
         const START_DATE = '20030101';
         const REQUEST_TIMEOUT = 30000;
@@ -690,10 +690,11 @@
             el.title = [en ? 'Last successful sync' : 'Остання успішна синхронізація', valid(liveSyncedAt) ? full(liveSyncedAt) : '—', en ? 'Source data updated' : 'Оновлення даних у джерелі', valid(liveUpdatedAt) ? full(liveUpdatedAt) : '—', en ? 'Kyiv time' : 'Час Києва'].join('\n');
         }
         function formatDate(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+        function rateDecimals(n, base = currentDecimals()) { return Number.isFinite(n) && n !== 0 && Math.abs(n) < 0.1 ? Math.max(base, Math.min(10, Math.ceil(-Math.log10(Math.abs(n))) + 2)) : base; }
         function formatNumber(num, decimals = null) {
             const n = Number(num);
             if (num == null || num === '' || isNaN(n)) return '—';
-            const d = decimals == null ? currentDecimals() : decimals;
+            const d = rateDecimals(n, decimals == null ? currentDecimals() : decimals);
             return n.toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d });
         }
         function formatCryptoUsd(num) {
@@ -999,10 +1000,11 @@
             const prevDate = allDates.filter(date => rateDateIso && date < rateDateIso).pop();
             const prevRates = prevDate ? historicalRates[prevDate] : null;
 
-            let html = ''; const dec = currentDecimals();
-            const eps = 0.5 * Math.pow(10, -dec);
+            let html = '';
             CURRENCIES.forEach(code => {
                 const item = rates[code]; if (!item) return;
+                const dec = rateDecimals(Number(item.rate));
+                const eps = 0.5 * Math.pow(10, -dec);
                 let direction = 'flat', delta = null, symbol = '●', label = 'Без змін', text = (0).toFixed(dec);
                 if (prevRates && Number(prevRates[code]) > 0 && Number(item.rate) > 0 &&
                     (!item.date || toRateDateIso(item.date) === rateDateIso)) {
@@ -1741,6 +1743,7 @@
         function initChartPair(){
             const base=$('#home-chart-base'),quote=$('#home-chart-quote');if(!base||!quote)return;
             base.replaceChildren(...CURRENCIES.map(c=>new Option(c,c)));
+            quote.replaceChildren(...['UAH',...CURRENCIES].map(c=>new Option(c,c)));
             base.addEventListener('change',()=>{currentCurrency=base.value;syncChartPair();renderChart();});
             quote.addEventListener('change',()=>{chartQuoteCurrency=quote.value;syncChartPair();renderChart();});
             for(const select of [base,quote]){
@@ -1900,11 +1903,11 @@
             const rateFrom = rateOf(from), rateTo = rateOf(to);
             if (!rateFrom || !rateTo) { $('#conv-result').textContent = '—'; $('#conv-detail').textContent = t('no_data'); return; }
             const dec = currentDecimals(); const result = (amount * rateFrom) / rateTo / (1 + fxFee());
-            $('#conv-to').value = result.toFixed(dec); $('#conv-result').textContent = `${formatNumber(amount, 2)} ${from} = ${formatNumber(result, dec)} ${to}`;
+            $('#conv-to').value = result.toFixed(rateDecimals(result, dec)); $('#conv-result').textContent = `${formatNumber(amount, 2)} ${from} = ${formatNumber(result, dec)} ${to}`;
             let detail = '';
-            if (from !== 'UAH' && to !== 'UAH') detail = `1 ${from} = ${(rateFrom / rateTo).toFixed(dec)} ${to} · 1 ${to} = ${(rateTo / rateFrom).toFixed(dec)} ${from}`;
-            else if (from === 'UAH' && to !== 'UAH') detail = `1 ${to} = ${rateTo.toFixed(dec)} ₴`;
-            else if (from !== 'UAH' && to === 'UAH') detail = `1 ${from} = ${rateFrom.toFixed(dec)} ₴`;
+            if (from !== 'UAH' && to !== 'UAH') detail = `1 ${from} = ${formatNumber(rateFrom / rateTo, dec)} ${to} · 1 ${to} = ${formatNumber(rateTo / rateFrom, dec)} ${from}`;
+            else if (from === 'UAH' && to !== 'UAH') detail = `1 ${to} = ${formatNumber(rateTo, dec)} ₴`;
+            else if (from !== 'UAH' && to === 'UAH') detail = `1 ${from} = ${formatNumber(rateFrom, dec)} ₴`;
             $('#conv-detail').textContent = detail + (fxFee() ? ` · ${fxT('feeApplied')} ${fxNum(fxFee()*100,1)}%` : '');
             fxUpdateMulti();
         }
