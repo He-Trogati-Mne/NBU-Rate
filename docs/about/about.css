@@ -2,3 +2,13 @@
 .about-page .nbu-about-feature{display:block;text-align:left;border:1px solid var(--line);background:var(--panel);padding:clamp(20px,3vw,32px);border-radius:18px}.about-page .nbu-about-feature p{text-align:left;margin:0}.about-page .about-support{text-align:left}
 
 .about-actions a .about-link-icon{width:19px;height:19px;flex:none}.about-actions a svg:not(.about-link-icon){width:13px;height:13px;opacity:.75;margin-left:3px}.about-page{padding-bottom:24px}
+
+.about-page{padding-bottom:0;align-content:start}
+.about-grid{align-items:start}
+.about-page .nbu-about-feature{min-height:0;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch}
+.about-feature-links{margin-top:auto;padding-top:17px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.about-feature-links a{display:inline-flex;justify-content:center;align-items:center;min-height:34px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:650;text-decoration:none;line-height:1.35}
+.about-feature-links a:hover{border-color:var(--accent)}
+.about-feature-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.about-feature-links a span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.about-page .nbu-about-feature{align-self:start}.about-feature-links{margin-top:0;padding-top:14px}}
