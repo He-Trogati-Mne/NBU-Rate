@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#0e1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Курс НБУ">
+<meta name="apple-mobile-web-app-title" content="Курс НБУ" data-seo-uk="Курс НБУ" data-seo-en="NBU Rate">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
 <style id="nbu-pwa-safe-area">html{background-color:var(--bg,#0e1012)}@media (display-mode:fullscreen),(display-mode:standalone){html{background:transparent!important;padding:0!important}html body{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding-top:max(0px,env(safe-area-inset-top,0px))!important;padding-right:max(0px,env(safe-area-inset-right,0px))!important;padding-bottom:max(0px,env(safe-area-inset-bottom,0px))!important;padding-left:max(0px,env(safe-area-inset-left,0px))!important}}</style>
 <script src="/pwa-system-bars.js?v=67b245c7f411"></script>
 
-<title>Політика конфіденційності — NBU Rate</title>
+<title data-seo-uk="Політика конфіденційності | Курс НБУ" data-seo-en="Privacy Policy | NBU Rate">Політика конфіденційності | Курс НБУ</title>
 <meta name="description" content="Політика конфіденційності сайту, PWA, браузерного розширення та Telegram-бота NBU Rate. Джерела фінансових даних та обробка інформації.">
 <link rel="canonical" href="https://nbu-rate.info/privacy/">
 <link rel="icon" href="/favicon.ico">
@@ -190,6 +190,7 @@ header.hero{display:block;margin:0;}
 #privacy .privacy-online-choice:has(input:disabled):hover{border-color:var(--border);background:var(--surface-1)}
 @media(prefers-reduced-motion:reduce){#privacy .privacy-online-choice,#privacy .privacy-online-switch,#privacy .privacy-online-switch::after{transition:none}}
 </style>
+<script defer src="/seo-content.js?v=202612160007"></script>
 </head>
 <body><header class="hero">
         <div class="container">
@@ -282,7 +283,7 @@ header.hero{display:block;margin:0;}
 const root=document.documentElement, el=document.getElementById('hero-status');
 let state='loading', syncedAt=null, updatedAt=null, date=null, pending=false;
 const en=()=>NbuPage.lang()==='en';
-function translate(){document.title=(en()?'Privacy Policy':'Політика конфіденційності')+' — NBU Rate';document.querySelectorAll('[data-privacy-uk][data-privacy-en]').forEach(n=>{n.textContent=en()?n.dataset.privacyEn:n.dataset.privacyUk});render();}
+function translate(){document.querySelectorAll('[data-privacy-uk][data-privacy-en]').forEach(n=>{n.textContent=en()?n.dataset.privacyEn:n.dataset.privacyUk});render();}
 function render(){const lang=en()?'en':'uk';el.classList.toggle('loading',state==='loading');el.classList.toggle('error',state==='error');document.getElementById('status-details').hidden=!(syncedAt||updatedAt);document.getElementById('status-text').textContent=state==='loading'?(en()?'Synchronizing…':'Синхронізація…'):state==='ok'?(en()?'NBU rate as of ':'Курс НБУ на ')+MarketData.time(date,lang):(navigator.onLine===false?(en()?'Offline · not synced':'Немає інтернету · не синхронізовано'):(en()?'Not synced':'Не синхронізовано'));for(const [id,value,label] of [['status-sync-time',syncedAt,en()?'Last sync':'Синхронізація'],['status-data-time',updatedAt,en()?'Updated':'Оновлено']]){const n=document.getElementById(id);n.hidden=!value;n.textContent=value?label+': '+MarketData.time(value,lang):'';}}
 async function sync(){if(pending)return;pending=true;state='loading';render();try{if(navigator.onLine===false)throw Error('Offline');const feed=await MarketData.load('nbu');if(navigator.onLine===false)throw Error('Offline');syncedAt=Date.now();updatedAt=feed.updatedAt;date=feed.date;state='ok';}catch(_){state='error';}finally{pending=false;render();}}
 NbuPage.init();addEventListener('nbu-language-change',translate);translate();sync();setInterval(()=>{if(!document.hidden)sync();},5*60*1000);addEventListener('online',sync);addEventListener('offline',()=>{state='error';render();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!syncedAt||Date.now()-syncedAt>5*60*1000))sync();});
@@ -290,4 +291,3 @@ NbuPage.init();addEventListener('nbu-language-change',translate);translate();syn
 </script><script defer src="../cache-recovery.js?v=d1e7c41d6a4e"></script>
 
 <script defer src="/presence.js?v=202612160016"></script><script defer src="/privacy/presence-preference.js?v=202612160005"></script></body></html>
-
