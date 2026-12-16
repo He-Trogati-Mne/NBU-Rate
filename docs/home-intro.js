@@ -1,4 +1,3 @@
-/* NBU Rate — Launch V6, once per 24 hours on the home page. */
 (()=>{
 'use strict';
 const root=document.documentElement,key='nbu_site_intro_last_shown_v1',interval=86400000,duration=3000;
@@ -6,23 +5,33 @@ const pending='nbu-intro-pending',running='nbu-intro-running';
 async function launch(){
  if(!root.classList.contains(pending)){document.getElementById('nbu-launch')?.remove();return;}
  let overlay=document.getElementById('nbu-launch'),animations=[],timer,restore=[],finished=false;
- const initialWidth=root.clientWidth;
- function onResize(){if(Math.abs(root.clientWidth-initialWidth)>4)finish();}
+ const initialWidth=root.clientWidth,initialHeight=window.innerHeight,initialX=window.scrollX,initialY=window.scrollY;
+ function onResize(){if(Math.abs(root.clientWidth-initialWidth)>4||Math.abs(window.innerHeight-initialHeight)>4)finish();}
+ function onScroll(){if(Math.abs(window.scrollX-initialX)>1||Math.abs(window.scrollY-initialY)>1)finish();}
+ function blockScroll(e){if(e.cancelable)e.preventDefault();}
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- function finish(){if(finished)return;finished=true;clearTimeout(timer);restore.forEach(([el,value])=>el.style.visibility=value);root.classList.remove(pending,running);overlay?.remove();animations.forEach(a=>a.cancel());window.removeEventListener('resize',onResize);window.removeEventListener('pagehide',finish);document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVisibility);motion.removeEventListener?.('change',finish);}
- function onKey(e){if(e.key==='Escape'||e.key==='Tab'&&!overlay?.contains(document.activeElement))finish();}
+ function finish(){if(finished)return;finished=true;clearTimeout(timer);restore.forEach(([el,value])=>el.style.visibility=value);root.classList.remove(pending,running);overlay?.remove();animations.forEach(a=>a.cancel());window.removeEventListener('resize',onResize);window.removeEventListener('pagehide',finish);window.removeEventListener('scroll',onScroll);document.removeEventListener('wheel',blockScroll,true);document.removeEventListener('touchmove',blockScroll,true);document.removeEventListener('keydown',onKey,true);document.removeEventListener('visibilitychange',onVisibility);motion.removeEventListener?.('change',finish);}
+ function onKey(e){
+   if(e.key==='Escape'||e.key==='Tab'&&!overlay?.contains(document.activeElement)){finish();return;}
+   if(e.key===' '&&e.target?.closest?.('.nbu-launch-skip'))return;
+   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(e.key))e.preventDefault();
+ }
  function onVisibility(){if(document.hidden)finish();}
  function play(el,frames){const a=el.animate(frames,{duration,fill:'both',easing:'linear'});animations.push(a);return a;}
  function node(tag,cls){const el=document.createElement(tag);el.className=cls;return el;}
  function font(el,source){const c=getComputedStyle(source);for(const prop of ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','lineHeight','color','textTransform'])el.style[prop]=c[prop];}
  const pos=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;
  const px=n=>n+'px';
+ window.addEventListener('scroll',onScroll,{passive:true});
+ document.addEventListener('wheel',blockScroll,{passive:false,capture:true});
+ document.addEventListener('touchmove',blockScroll,{passive:false,capture:true});
+ document.addEventListener('keydown',onKey,true);
  try{
    const last=Number(localStorage.getItem(key));if((last>0&&Date.now()-last<interval)||motion.matches||document.hidden||scrollY>8||location.hash){finish();return;}
    const brand=document.querySelector('.hero .hero-brand'),img=brand?.querySelector('.hero-logo img'),title=brand?.querySelector('h1'),sub=document.querySelector('.hero .hero-subtitle');
    if(!brand||!img||!title||!sub){finish();return;}
    if(!img.complete||!img.naturalWidth){await Promise.race([img.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,700))]);}
-   if(!root.classList.contains(pending)||!img.naturalWidth||document.hidden||scrollY>8||motion.matches){finish();return;}
+   if(finished||!root.classList.contains(pending)||!img.naturalWidth||document.hidden||scrollY>8||motion.matches){finish();return;}
    const latest=Number(localStorage.getItem(key));if(latest>0&&Date.now()-latest<interval){finish();return;}
    const r=brand.getBoundingClientRect(),ir=img.getBoundingClientRect(),tr=title.getBoundingClientRect(),sr=sub.getBoundingClientRect();if(r.width<=0||r.height<=0){finish();return;}
    const cover=overlay?.querySelector('.nbu-launch-cover');if(!cover){finish();return;}
@@ -45,13 +54,11 @@ async function launch(){
    play(name,[{opacity:0,transform:'translateX(-12px)',offset:0},{opacity:0,transform:'translateX(-12px)',offset:.31,easing:ease},{opacity:1,transform:'none',offset:.51},{opacity:1,transform:'none',offset:1}]);
    play(subtitle,[{opacity:0,transform:pos(subX,subY+6),offset:0},{opacity:0,transform:pos(subX,subY+6),offset:.43},{opacity:1,transform:pos(subX,subY),offset:.60},{opacity:1,transform:pos(subX,subY),offset:.62,easing:ease},{opacity:1,transform:pos(sr.left,sr.top),offset:.94},{opacity:1,transform:pos(sr.left,sr.top),offset:1}]);
    play(cover,[{opacity:1,offset:0},{opacity:1,offset:.64,easing:ease},{opacity:0,offset:.91},{opacity:0,offset:1}]);
-   // Keep the real page in its normal layout (including sticky navigation).
    play(skip,[{opacity:1,offset:0},{opacity:1,offset:.6},{opacity:0,offset:.75},{opacity:0,offset:1}]);
    root.classList.add(running);root.classList.remove(pending);
-   window.addEventListener('resize',onResize);window.addEventListener('pagehide',finish);document.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVisibility);motion.addEventListener?.('change',finish);
+   window.addEventListener('resize',onResize);window.addEventListener('pagehide',finish);document.addEventListener('visibilitychange',onVisibility);motion.addEventListener?.('change',finish);
    timer=setTimeout(finish,duration);
  }catch(_){finish();}
 }
-// No network fetch or fake data; the real header is measured after local scripts initialize.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 })();
