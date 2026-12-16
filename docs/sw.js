@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-202612160017';
+const CACHE_NAME = 'nbu-rate-202612160020';
 const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
 
 const MARKET_LOGOS = [
@@ -19,7 +19,7 @@ const FILES = [
   "./site-nav.css?v=202612160005",
   "./uptime/",
   "./uptime/status.css?v=202612160006",
-  "./uptime/status.js?v=202612160016",
+  "./uptime/status.js?v=202612160019",
   "./currency-directory.js?v=202612160004",
   "./cities/maps-links.js?v=202612160001",
   "./cities/branch-directory.js?v=202612160001",
