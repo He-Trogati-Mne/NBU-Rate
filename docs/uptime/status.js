@@ -6,7 +6,6 @@
  const txt=(id,value)=>{$(id).textContent=value};
  function appearance(){
   en=(window.NbuPage?.lang?.()||get('nbu_site_lang_v1'))==='en';
-  document.title=t('Статус сервісу NBU Rate — доступність та оновлення курсів','NBU Rate service status — uptime and data updates');
   document.querySelectorAll('[data-uk][data-en]').forEach(e=>e.textContent=en?e.dataset.en:e.dataset.uk);
   $('bank-search').placeholder=t('Пошук банку','Search banks');$('currency-search').placeholder=t('Пошук валюти','Search currencies');
   for(const select of [$('bank-filter'),$('currency-filter')])for(const o of select.options)o.textContent=o.value==='all'?t('Усі','All'):label(o.value);
@@ -55,7 +54,6 @@
  }
  async function request(url){const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(url.startsWith('/api/')?16000:10000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
  async function readMonitor(){
-  // Wait for this browser's first heartbeat before reading the server count.
   await window.NbuPresence?.pulse?.();
   return request('/api/nbu-status?now='+Date.now());
  }
