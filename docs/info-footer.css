@@ -1,0 +1,15 @@
+/* About and Privacy keep the developer identity, with balanced action rows. */
+.fx-clean-footer.nbu-shared-footer.info-footer{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;justify-content:stretch;gap:16px;margin:18px auto 24px;container-type:inline-size;padding:16px 18px}
+.about-page+.info-footer{max-width:1080px}
+.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-identity{min-width:0;align-self:center}
+.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;justify-content:end;width:100%;min-width:0}
+.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-meta>a{width:100%;min-width:0;max-width:100%;height:100%;padding:9px 10px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+@container (min-width:1040px){.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-meta{grid-template-columns:repeat(6,minmax(0,max-content))}}
+@media(max-width:720px){.fx-clean-footer.nbu-shared-footer.info-footer{grid-template-columns:minmax(0,1fr);gap:13px;padding:15px}.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-identity{justify-content:center;width:100%}.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-meta{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:center}}
+@container (max-width:280px){.fx-clean-footer.nbu-shared-footer.info-footer .fx-footer-meta{grid-template-columns:minmax(0,1fr)}}
+
+/* Privacy uses only footer actions; About retains its developer identity. */
+.fx-clean-footer.nbu-shared-footer.info-footer.privacy-footer{grid-template-columns:minmax(0,1fr)}
+@container (min-width:740px){
+ .fx-clean-footer.nbu-shared-footer.info-footer.privacy-footer .fx-footer-meta{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
