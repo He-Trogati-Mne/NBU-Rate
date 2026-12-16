@@ -711,9 +711,9 @@
             const arr = Array.isArray(raw) ? raw : raw?.data;
             if (!Array.isArray(arr)) return null;
             const rows = arr.map(item => ({cc:String(item?.cc || '').toUpperCase(),
-                name:t(item?.cc || '') || item?.txt, rate:Number(item?.rate),
+                name:currencyName(String(item?.cc || '').toUpperCase()), rate:Number(item?.rate),
                 date:toRateDateIso(item?.exchangedate || item?.date), hasBuySell:false}))
-                .filter(r => /^[A-Z]{3}$/.test(r.cc) && Number.isFinite(r.rate) && r.rate > 0 && r.date);
+                .filter(r => CURRENCIES.includes(r.cc) && Number.isFinite(r.rate) && r.rate > 0 && r.date);
             const dates = [...new Set(rows.map(r => r.date))].sort().reverse();
             for (const date of dates) {
                 const rates = rows.filter(r => r.date === date);
@@ -730,6 +730,7 @@
             liveRates = Object.fromEntries(snapshot.rates.map(r => [r.cc, r]));
             liveDate = formatDate(snapshot.date);
             liveUpdatedAt = snapshot.updatedAt;
+            syncChartPair();
         }
         async function loadLiveRates(source) {
             if (liveLoadPromise) return liveLoadPromise;
@@ -770,7 +771,8 @@
                 const iso = `${year}-${month}-${day}`;
                 if (!history[iso]) history[iso] = {};
                 const units = Number(item.units) > 0 ? Number(item.units) : 1;
-                history[iso][valcode.toUpperCase()] = item.rate / units;
+                const rate=Number(item.rate_per_unit)>0?Number(item.rate_per_unit):Number(item.rate)/units;
+                if(String(item.cc||'').toUpperCase()===valcode.toUpperCase()&&Number.isFinite(rate)&&rate>0)history[iso][valcode.toUpperCase()] = rate;
             });
             return history;
         }
@@ -933,8 +935,18 @@
         async function loadAllInternal() {
             const container = $('#current-rates');
             lastPollStarted=Date.now();
-            setStatus(t('status_loading'), 'loading');
-
+            // Hydrate the HTML snapshot immediately, then validate against cache and live feeds.
+            try {
+                const seed = normalizeNbuSnapshot(JSON.parse($('#nbu-prerender-data')?.textContent || 'null'));
+                if (seed && isNewerNbu(seed, normalizeNbuSnapshot(Object.values(liveRates), liveUpdatedAt))) {
+                    applyNbuSnapshot(seed);
+                    liveFromCache = true;
+                    renderCards(liveRates);
+                    initConverter(liveRates);
+                    fxRefreshAll();
+                }
+            } catch (_) { /* No build-time snapshot; normal fetch path remains. */ }
+            updateLiveStatus('loading');
 
             // Start the chart engine, cached history and network refresh independently.
             loadChartLibrary();
@@ -1724,7 +1736,15 @@
         function syncChartPair(){
             const base=$('#home-chart-base'),quote=$('#home-chart-quote');
             if(!base||!quote)return;
-            if(currentCurrency===chartQuoteCurrency){chartQuoteCurrency='UAH';}
+            const available=CURRENCIES.filter(code=>Object.keys(liveRates).length===0||!!liveRates[code]);
+            const quoteCodes=['UAH',...available];
+            const refreshOptions=(select,wanted)=>{
+                if([...select.options].map(o=>o.value).join('|')!==wanted.join('|'))
+                    select.replaceChildren(...wanted.map(code=>new Option(code,code)));
+            };
+            refreshOptions(base,available);refreshOptions(quote,quoteCodes);
+            if(!available.includes(currentCurrency))currentCurrency=available[0]||'USD';
+            if(!quoteCodes.includes(chartQuoteCurrency)||currentCurrency===chartQuoteCurrency)chartQuoteCurrency='UAH';
             base.value=currentCurrency;quote.value=chartQuoteCurrency;
             for(const option of quote.options)option.disabled=option.value===currentCurrency;
             $$('#current-rates .rate-card').forEach(c=>c.classList.toggle('active',c.dataset.currency===currentCurrency));
@@ -1860,7 +1880,7 @@
         function renderPickerList(query) {
             const list = $('#picker-list'); const q = query.trim().toLowerCase();
             const chartSelect=pickerTarget?.startsWith('home-chart-')?document.getElementById(pickerTarget):null;
-            const options = (chartSelect ? [...chartSelect.options].filter(o=>!o.disabled).map(o=>o.value) : ['UAH',...CURRENCIES]).map(c=>({code:c,name:currencyName(c)}));
+            const options = (chartSelect ? [...chartSelect.options].filter(o=>!o.disabled).map(o=>o.value) : ['UAH',...CURRENCIES.filter(c=>liveRates[c] || (!Object.keys(liveRates).length && CURRENCIES.includes(c)))]).map(c=>({code:c,name:currencyName(c)}));
             const filtered = options.filter(opt => !q || opt.code.toLowerCase().includes(q) || opt.name.toLowerCase().includes(q));
             list.innerHTML = filtered.map(opt => {
                 let flag;
@@ -1895,15 +1915,46 @@
             picker.querySelectorAll('img.flag-mini, span.flag-metal-wrap').forEach(n => n.remove());
             const flag=pickerFlag(code); if(flag)picker.prepend(flag);
         }
-        function convert() {
+        // Keep the last edited amount intact during typing, rate refreshes and fee changes.
+        let converterSide = 'from';
+        function readAmount(field) {
+            const raw = field.value.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+            if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return null;
+            const n = Number(raw);
+            return Number.isFinite(n) ? n : null;
+        }
+        function amountText(n, digits) {
+            const text = n.toFixed(rateDecimals(n, digits));
+            return currentLang === 'en' ? text : text.replace('.', ',');
+        }
+        function converterAmounts() {
             const from = $('#conv-from-picker').dataset.value, to = $('#conv-to-picker').dataset.value;
-            const amount = parseFloat($('#conv-from').value) || 0;
-            function rateOf(code) { if (code === 'UAH') return 1; const r = liveRates[code]; return r ? (r.rate ?? 0) : 0; }
+            const rateFrom = fxRate(from), rateTo = fxRate(to);
+            const entered = readAmount($('#conv-' + converterSide));
+            if (entered === null || !rateFrom || !rateTo) return null;
+            const reverse = converterSide === 'to';
+            const factor = 1 + fxFee();
+            const amount = reverse ? entered * rateTo * factor / rateFrom : entered;
+            const result = reverse ? entered : entered * rateFrom / rateTo / factor;
+            if (!Number.isFinite(amount) || !Number.isFinite(result)) return null;
+            return {from, to, rateFrom, rateTo, amount, result};
+        }
+        function convert() {
+            const reverse = converterSide === 'to';
+            const output = $(reverse ? '#conv-from' : '#conv-to');
+            const values = converterAmounts();
+            if (!values) {
+                output.value = '';
+                $('#conv-result').textContent = '—';
+                $('#conv-detail').textContent = readAmount($('#conv-' + converterSide)) === null ? '' : t('no_data');
+                fxUpdateMulti();
+                return;
+            }
+            const {from, to, rateFrom, rateTo, amount, result} = values;
+            const dec = currentDecimals();
+            output.value = amountText(reverse ? amount : result, dec);
             fxSyncUrl();
-            const rateFrom = rateOf(from), rateTo = rateOf(to);
-            if (!rateFrom || !rateTo) { $('#conv-result').textContent = '—'; $('#conv-detail').textContent = t('no_data'); return; }
-            const dec = currentDecimals(); const result = (amount * rateFrom) / rateTo / (1 + fxFee());
-            $('#conv-to').value = result.toFixed(rateDecimals(result, dec)); $('#conv-result').textContent = `${formatNumber(amount, 2)} ${from} = ${formatNumber(result, dec)} ${to}`;
+            $('#conv-result').textContent = `${formatNumber(amount, dec)} ${from} = ${formatNumber(result, dec)} ${to}`;
             let detail = '';
             if (from !== 'UAH' && to !== 'UAH') detail = `1 ${from} = ${formatNumber(rateFrom / rateTo, dec)} ${to} · 1 ${to} = ${formatNumber(rateTo / rateFrom, dec)} ${from}`;
             else if (from === 'UAH' && to !== 'UAH') detail = `1 ${to} = ${formatNumber(rateTo, dec)} ₴`;
@@ -1915,7 +1966,6 @@
             ['#conv-swap','#conv-from-picker','#conv-to-picker','#copy-result'].forEach(sel => {
                 const el = $(sel); if (!el) return; const clone = el.cloneNode(true); el.parentNode.replaceChild(clone, el);
             });
-            $('#conv-from').oninput = convert;
             $('#conv-swap').addEventListener('click', () => { const f = $('#conv-from-picker').dataset.value; const t2 = $('#conv-to-picker').dataset.value; setPickerValue('from', t2); setPickerValue('to', f); convert(); });
             $('#conv-from-picker').addEventListener('click', () => openPicker('from'));
             $('#conv-to-picker').addEventListener('click', () => openPicker('to'));
@@ -2003,7 +2053,7 @@
         function fxUpdateMulti() {
             const node = $('#fx-multi-list'); if (!node) return;
             const from = $('#conv-from-picker')?.dataset.value || 'USD';
-            const amount = Number($('#conv-from')?.value) || 0;
+            const amount = converterAmounts()?.amount ?? NaN;
             const source = fxRate(from);
             const targets = ['UAH','USD','EUR','PLN','GBP','USDT'].filter(code => code !== from).slice(0,5);
             node.innerHTML = targets.map(code => {
@@ -2016,7 +2066,7 @@
         function fxCalculationParams() {
             return {from: $('#conv-from-picker').dataset.value,
                     to: $('#conv-to-picker').dataset.value,
-                    amount: String(Math.min(1e12, Math.max(0, Number($('#conv-from').value) || 0)))};
+                    amount: String(Math.min(1e12, Math.max(0, converterAmounts()?.amount ?? readAmount($('#conv-from')) ?? 0)))};
         }
         function fxCleanUrl() {
             const url = new URL(location.href);
@@ -2027,7 +2077,11 @@
             }
         }
         function fxSyncUrl() {
-            try { sessionStorage.setItem(FX_CONVERTER_SESSION_KEY, JSON.stringify(fxCalculationParams())); } catch (_) {}
+            try {
+                const state = fxCalculationParams();
+                if (converterSide === 'to') state.target = $('#conv-to').value;
+                sessionStorage.setItem(FX_CONVERTER_SESSION_KEY, JSON.stringify(state));
+            } catch (_) {}
             try { fxCleanUrl(); } catch (_) {}
         }
         function fxShareUrl() {
@@ -2054,7 +2108,7 @@
             const p = new URLSearchParams(location.search);
             let state = {};
             if (['from','to','amount'].some(key => p.has(key))) {
-                state = Object.fromEntries(p.entries());
+                state = {from:p.get('from'), to:p.get('to'), amount:p.get('amount')};
             } else {
                 try { state = JSON.parse(sessionStorage.getItem(FX_CONVERTER_SESSION_KEY) || '{}') || {}; } catch (_) {}
             }
@@ -2063,6 +2117,10 @@
             if (from === 'UAH' || CURRENCIES.includes(from)) setPickerValue('from',from);
             if (to === 'UAH' || CURRENCIES.includes(to)) setPickerValue('to',to);
             if (state.amount != null && state.amount !== '' && Number.isFinite(amount) && amount >= 0) $('#conv-from').value = Math.min(amount,1e12);
+            if (typeof state.target === 'string' && state.target.length <= 32 && readAmount({value:state.target}) !== null) {
+                converterSide = 'to';
+                $('#conv-to').value = state.target;
+            }
             fxSyncUrl();
         }
         function fxEventsDraw() {
@@ -2380,6 +2438,10 @@
         }
 
         function fxInit() {
+            for (const side of ['from','to']) {
+                const field = $('#conv-' + side);
+                field.oninput = () => { converterSide = side; convert(); };
+            }
             fxRestoreUrl();
             const fee=Number(safeLS.getItem(FX_FEE_KEY));
             if(Number.isFinite(fee) && fee>=0 && fee<=200)$('#fx-fee').value=fee;
@@ -2396,7 +2458,10 @@
             });
             $$('[data-quick]').forEach(btn=>btn.addEventListener('click',()=>{
                 const val=btn.dataset.quick;
-                $('#conv-from').value=Math.max(0, val.startsWith('+')?(Number($('#conv-from').value)||0)+Number(val.slice(1)):Number(val));
+                const base = converterAmounts()?.amount ?? readAmount($('#conv-from')) ?? 0;
+                converterSide = 'from';
+                const next = val.startsWith('+') ? base + Number(val.slice(1)) : Number(val);
+                $('#conv-from').value = String(Number(next.toFixed(10)));
                 convert();
             }));
             $('#fx-share').addEventListener('click',fxShare);
