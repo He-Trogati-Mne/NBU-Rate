@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-da261214c045';
+const CACHE_NAME = 'nbu-rate-202612160017';
 const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
 
 const MARKET_LOGOS = [
@@ -13,7 +13,19 @@ const MARKET_LOGOS = [
 const MARKET_LOGO_URLS = new Set(MARKET_LOGOS.map(file => new URL(file, self.registration.scope).href));
 
 const FILES = [
-  "./home-intro.js?v=835dc14eb7b0",
+  "./uptime/status-scroll.js?v=202612160006",
+  "./seo-content.js?v=202612160007",
+  "./privacy/presence-preference.js?v=202612160005",
+  "./site-nav.css?v=202612160005",
+  "./uptime/",
+  "./uptime/status.css?v=202612160006",
+  "./uptime/status.js?v=202612160016",
+  "./currency-directory.js?v=202612160004",
+  "./cities/maps-links.js?v=202612160001",
+  "./cities/branch-directory.js?v=202612160001",
+  "./cities/exchanger-directory.js?v=202612160001",
+  "./presence.js?v=202612160016",
+  "./home-intro.js?v=202612160013",
   "./pwa-system-bars.js?v=67b245c7f411",
   ...MARKET_LOGOS,
   "./stock-logos/TSLA-color.svg",
@@ -59,11 +71,12 @@ const FILES = [
   "./crypto-logos.json",
   "./404.html",
   "./offline.html",
-  "./about/about.css?v=41880dc2bcb8",
+  "./about/about.css?v=202612160012",
+
   "./bank-list.js?v=a7805f9461bd",
   "./cache-recovery.css?v=387f58710257",
   "./cache-recovery.js?v=d1e7c41d6a4e",
-  "./calculators/base.css?v=a7a061ba6791",
+  "./calculators/base.css?v=202612160004",
   "./calculators/calculators.js?v=aaf71611405e",
   "./calculators/interface.css?v=6f42da5a9afd",
   "./calculators/qr-library.js?v=19b70109acc6",
@@ -74,11 +87,10 @@ const FILES = [
   "./chart-fallback.js?v=d69c8dc9c59f",
   "./chart.umd.min.js?v=e9b0f8751060",
   "./cities/settlements.css?v=c67d9cd0f0f4",
-  "./cities/settlements.js?v=97247cd2f607",
-  "./cities/exchanger-directory.js?v=da261214c045",
+  "./cities/settlements.js?v=202612160001",
   "./company-profiles.css?v=026ff1a8f5d9",
   "./company-profiles.js?v=d7ca9e4c36b0",
-  "./developer/code-background.css?v=287b5638452e",
+  "./developer/code-background.css?v=202612160014",
   "./developer/code-background.js?v=08d905af83e4",
   "./developer/interface.css?v=b44baa00f3a8",
   "./developer/layout.css?v=2b5810b5617d",
@@ -92,19 +104,19 @@ const FILES = [
   "./local-stock-map.js?v=31a7596dc0dd",
   "./logo-catalog.js?v=3c9e3576e60f",
   "./market-data.js?v=d258fbc130a2",
-  "./market-page.js?v=d1ba902c6fea",
+  "./market-page.js?v=202612160008",
   "./market-pages.css?v=fd3f5f7138a2",
-  "./nbu-app.js?v=da261214c045",
+  "./nbu-app.js?v=202612160017",
   "./original-crypto-map.js?v=b770921c298d",
   "./page-settings-init.js?v=4bff39f713b6",
   "./page-settings.js?v=7d44823c76c7",
   "./portal.js?v=fc67eabe1059",
   "./regional.css?v=9b6169035e76",
-  "./regional.js?v=530e1bab20ae",
+  "./regional.js?v=202612160001",
   "./secondary-brand.css?v=cb05e26f2649",
   "./select-ui.js?v=f426a58bf5fd",
-  "./shared-footer.css?v=b55f148e41b5",
-  "./shared-footer.js?v=ae7fc2858a70",
+  "./shared-footer.css?v=202612160003",
+  "./shared-footer.js?v=202612160003",
   "./site-scrollbars.css?v=d6781013fcc8",
   "./site-shell.css?v=2acba663dcac",
   "./site-update.js?v=ea49a58e1d65",
@@ -158,6 +170,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  if (url.pathname.startsWith("/api/")) { event.respondWith(fetch(request,{cache:"no-store"})); return; }
   if (url.searchParams.has('_nbu_recovery')) {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
