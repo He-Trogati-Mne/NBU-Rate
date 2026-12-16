@@ -1,0 +1,22 @@
+/* Shared navigation for all primary pages, including calculators, QR and uptime. */
+.site-head>nav.segmented-nav:has(.nbu-uptime-nav){
+  display:flex!important;flex-wrap:wrap;justify-content:center;align-items:stretch;
+  gap:5px;width:100%;max-width:none;
+}
+.site-head>nav.segmented-nav:has(.nbu-uptime-nav)>a{
+  flex:0 0 calc((100% - 30px)/7);
+  min-width:0;box-sizing:border-box;text-align:center;white-space:normal;
+}
+.site-head>nav.segmented-nav>.nbu-uptime-nav::before{content:none!important;display:none!important}
+.nbu-uptime-nav svg{width:17px;height:17px;flex:none}
+@media(max-width:950px){
+  .site-head>nav.segmented-nav:has(.nbu-uptime-nav)>a{flex-basis:calc((100% - 15px)/4)}
+}
+@media(max-width:700px){
+  .site-head>nav.segmented-nav:has(.nbu-uptime-nav)>a{flex-basis:calc((100% - 10px)/3)}
+}
+@media(max-width:330px){
+  .site-head>nav.segmented-nav:has(.nbu-uptime-nav)>a{flex-basis:calc((100% - 5px)/2)}
+}
+/* Calculators and graphics now share the same 1240px outer measure. */
+main.page.tax-page{max-width:1240px}
