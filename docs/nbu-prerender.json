@@ -1,277 +1,277 @@
 {
   "source": "bank.gov.ua",
-  "updatedAt": "2026-12-16T08:14:46.787Z",
-  "quoteDate": "2026-12-16",
+  "updatedAt": "2026-12-17T15:00:37.113Z",
+  "quoteDate": "2026-12-18",
   "data": [
     {
       "cc": "USD",
       "txt": "Долар США",
-      "rate": 45.3259,
-      "exchangedate": "16.12.2026"
+      "rate": 45.2542,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "EUR",
       "txt": "Євро",
-      "rate": 48.6681,
-      "exchangedate": "16.12.2026"
+      "rate": 48.4295,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "GBP",
       "txt": "Фунт стерлінгів",
-      "rate": 58.1642,
-      "exchangedate": "16.12.2026"
+      "rate": 57.8174,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "PLN",
       "txt": "Польський злотий",
-      "rate": 10.9024,
-      "exchangedate": "16.12.2026"
+      "rate": 10.867,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "CNY",
       "txt": "Китайський юань",
-      "rate": 6.7671,
-      "exchangedate": "16.12.2026"
+      "rate": 6.7459,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "CHF",
       "txt": "Швейцарський франк",
-      "rate": 52.2397,
-      "exchangedate": "16.12.2026"
+      "rate": 52.0424,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "JPY",
       "txt": "Японська єна",
-      "rate": 0.27996,
-      "exchangedate": "16.12.2026"
+      "rate": 0.27955,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "CAD",
       "txt": "Канадський долар",
-      "rate": 31.4106,
-      "exchangedate": "16.12.2026"
+      "rate": 31.3134,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "AUD",
       "txt": "Австралійський долар",
-      "rate": 29.2134,
-      "exchangedate": "16.12.2026"
+      "rate": 29.0412,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "TRY",
       "txt": "Турецька ліра",
-      "rate": 0.8843,
-      "exchangedate": "16.12.2026"
+      "rate": 0.882,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "SEK",
       "txt": "Шведська крона",
-      "rate": 4.2928,
-      "exchangedate": "16.12.2026"
+      "rate": 4.2726,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "NOK",
       "txt": "Норвезька крона",
-      "rate": 4.4941,
-      "exchangedate": "16.12.2026"
+      "rate": 4.49,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "DKK",
       "txt": "Данська крона",
-      "rate": 6.5102,
-      "exchangedate": "16.12.2026"
+      "rate": 6.4782,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "CZK",
       "txt": "Чеська крона",
-      "rate": 1.9872,
-      "exchangedate": "16.12.2026"
+      "rate": 1.9771,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "HUF",
       "txt": "Угорський форинт",
-      "rate": 0.132185,
-      "exchangedate": "16.12.2026"
+      "rate": 0.132218,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "RON",
       "txt": "Румунський лей",
-      "rate": 9.105,
-      "exchangedate": "16.12.2026"
+      "rate": 9.0544,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "ILS",
       "txt": "Ізраїльський шекель",
-      "rate": 13.4977,
-      "exchangedate": "16.12.2026"
+      "rate": 13.4551,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "KRW",
       "txt": "Південнокорейська вона",
-      "rate": 0.033816,
-      "exchangedate": "16.12.2026"
+      "rate": 0.03362,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "SGD",
       "txt": "Сінгапурський долар",
-      "rate": 34.8521,
-      "exchangedate": "16.12.2026"
+      "rate": 34.7342,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "HKD",
       "txt": "Гонконгський долар",
-      "rate": 5.7865,
-      "exchangedate": "16.12.2026"
+      "rate": 5.7769,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "NZD",
       "txt": "Новозеландський долар",
-      "rate": 24.2518,
-      "exchangedate": "16.12.2026"
+      "rate": 24.0778,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "MXN",
       "txt": "Мексиканське песо",
-      "rate": 2.2902,
-      "exchangedate": "16.12.2026"
+      "rate": 2.276,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "INR",
       "txt": "Індійська рупія",
-      "rate": 0.49237,
-      "exchangedate": "16.12.2026"
+      "rate": 0.49026,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "TND",
       "txt": "Туніський динар",
-      "rate": 14.551,
-      "exchangedate": "16.12.2026"
+      "rate": 14.4297,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "EGP",
       "txt": "Єгипетський фунт",
-      "rate": 0.8356,
-      "exchangedate": "16.12.2026"
+      "rate": 0.8349,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "DZD",
       "txt": "Алжирський динар",
-      "rate": 0.32479,
-      "exchangedate": "16.12.2026"
+      "rate": 0.32332,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "AED",
       "txt": "Дирхам ОАЕ",
-      "rate": 12.3403,
-      "exchangedate": "16.12.2026"
+      "rate": 12.3206,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "SAR",
       "txt": "Саудівський ріял",
-      "rate": 12.0773,
-      "exchangedate": "16.12.2026"
+      "rate": 12.0623,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "AZN",
       "txt": "Азербайджанський манат",
-      "rate": 26.6427,
-      "exchangedate": "16.12.2026"
+      "rate": 26.6006,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "GEL",
       "txt": "Грузинський ларі",
-      "rate": 17.5142,
-      "exchangedate": "16.12.2026"
+      "rate": 17.4819,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "KZT",
       "txt": "Казахстанський теньге",
-      "rate": 0.097031,
-      "exchangedate": "16.12.2026"
+      "rate": 0.097657,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "MYR",
       "txt": "Малайзійський ринггіт",
-      "rate": 10.8486,
-      "exchangedate": "16.12.2026"
+      "rate": 10.8165,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "THB",
       "txt": "Таїландський бат",
-      "rate": 1.33421,
-      "exchangedate": "16.12.2026"
+      "rate": 1.32825,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "MDL",
       "txt": "Молдовський лей",
-      "rate": 2.4297,
-      "exchangedate": "16.12.2026"
+      "rate": 2.4221,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "ZAR",
       "txt": "Південноафриканський ренд",
-      "rate": 2.5777,
-      "exchangedate": "16.12.2026"
+      "rate": 2.5583,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "RSD",
       "txt": "Сербський динар",
-      "rate": 0.41307,
-      "exchangedate": "16.12.2026"
+      "rate": 0.41117,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "BDT",
       "txt": "Бангладеська така",
-      "rate": 0.36362,
-      "exchangedate": "16.12.2026"
+      "rate": 0.36308,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "IDR",
       "txt": "Індонезійська рупія",
-      "rate": 0.0024609,
-      "exchangedate": "16.12.2026"
+      "rate": 0.0024535,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "LBP",
       "txt": "Ліванський фунт",
-      "rate": 0.000506,
-      "exchangedate": "16.12.2026"
+      "rate": 0.000505,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "VND",
       "txt": "В’єтнамський донг",
-      "rate": 0.0017405,
-      "exchangedate": "16.12.2026"
+      "rate": 0.0017325,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "XDR",
       "txt": "СПЗ (спеціальні права запозичення)",
-      "rate": 60.3048,
-      "exchangedate": "16.12.2026"
+      "rate": 60.1172,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "XAU",
       "txt": "Золото (тройська унція)",
-      "rate": 167777.83,
-      "exchangedate": "16.12.2026"
+      "rate": 166519.5,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "XAG",
       "txt": "Срібло (тройська унція)",
-      "rate": 1939.15,
-      "exchangedate": "16.12.2026"
+      "rate": 1958.48,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "XPT",
       "txt": "Платина (тройська унція)",
-      "rate": 59332.83,
-      "exchangedate": "16.12.2026"
+      "rate": 59673.03,
+      "exchangedate": "18.12.2026"
     },
     {
       "cc": "XPD",
       "txt": "Паладій (тройська унція)",
-      "rate": 40850.48,
-      "exchangedate": "16.12.2026"
+      "rate": 41203.65,
+      "exchangedate": "18.12.2026"
     }
   ]
 }
