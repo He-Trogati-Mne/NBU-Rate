@@ -12,11 +12,14 @@
     function notify(){select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}
     select.tabIndex=-1;select.setAttribute('aria-hidden','true');
     const label=select.id&&document.querySelector('label[for="'+select.id+'"]');
-    if(label){if(!label.id)label.id=select.id+'-label';trigger.setAttribute('aria-labelledby',label.id);label.addEventListener('click',e=>{e.preventDefault();trigger.focus()});}
-    else if(select.getAttribute('aria-label'))trigger.setAttribute('aria-label',select.getAttribute('aria-label'));
+    if(label){if(!label.id)label.id=select.id+'-label';value.id=select.id+'-current-value';trigger.setAttribute('aria-labelledby',label.id+' '+value.id);label.addEventListener('click',e=>{e.preventDefault();trigger.focus()});}
+
     function render(){
       value.textContent=select.selectedOptions[0]?.textContent.trim()||'Оберіть…';
+      if(!label && select.hasAttribute('aria-label'))
+        trigger.setAttribute('aria-label',select.getAttribute('aria-label')+' '+value.textContent);
       menu.replaceChildren();
+      if(!shell.classList.contains('open'))return;
       Array.from(select.options).forEach((opt,index)=>{
         const b=document.createElement('button');b.type='button';b.className='fx-select-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(index===select.selectedIndex));b.textContent=opt.textContent;b.disabled=opt.disabled;
         b.addEventListener('click',()=>{select.selectedIndex=index;notify();render();close();trigger.focus()});menu.append(b);
@@ -26,12 +29,12 @@
       const wasOpen=shell.classList.contains('open');
       document.querySelectorAll('.fx-select-shell.open').forEach(el=>{el.classList.remove('open');el.querySelector('.fx-select-trigger')?.setAttribute('aria-expanded','false')});
       if(wasOpen)return;
-      render();shell.classList.add('open');trigger.setAttribute('aria-expanded','true');
+      shell.classList.add('open');render();trigger.setAttribute('aria-expanded','true');
       const selected=menu.querySelector('[aria-selected="true"]');if(selected)menu.scrollTop=Math.max(0,selected.offsetTop-(menu.clientHeight-selected.offsetHeight)/2);
     });
     trigger.addEventListener('keydown',e=>{if(e.key==='Escape'){close();trigger.focus();}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const opts=[...select.options].filter(x=>!x.disabled);const current=opts.indexOf(select.selectedOptions[0]);const next=opts[(current+(e.key==='ArrowDown'?1:opts.length-1))%opts.length];if(next){select.value=next.value;notify();render()}}});
     select.addEventListener('change',render);
-    new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['selected','disabled']});
+    new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['selected','disabled','aria-label']});
     render();
   }
   document.addEventListener('click',e=>{document.querySelectorAll('.fx-select-shell.open').forEach(el=>{if(!el.contains(e.target)){el.classList.remove('open');el.querySelector('.fx-select-trigger')?.setAttribute('aria-expanded','false')}})});
