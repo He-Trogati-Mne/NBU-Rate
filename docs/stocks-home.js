@@ -1,5 +1,23 @@
 (() => {
  'use strict';
+ const directoryURL=new URL('./company-profiles.js?v=d7ca9e4c36b0',document.currentScript.src);
+ let directory;
+ function profiles(){
+   if(window.NbuCompany)return Promise.resolve(window.NbuCompany);
+   if(!directory)directory=new Promise(resolve=>{
+     const script=document.createElement('script');
+     script.src=directoryURL;
+     script.onload=()=>resolve(window.NbuCompany);
+     script.onerror=()=>{script.remove();directory=null;resolve(null)};
+     document.head.append(script);
+   });
+   return directory;
+ }
+ async function showCompany(...args){
+   const company=await profiles();
+   if(company)company.open(...args);
+   else window.location.assign('/stocks/');
+ }
  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
  const options = [
     {symbol:'KYIV',name:'Київстар / Kyivstar Group',group:'ua',exchange:'NASDAQ'},
@@ -57,12 +75,12 @@
  function buyLink(o){const a=make('a','market-stock-link');a.href=brokerSearch;a.target='_blank';a.rel='noopener noreferrer';const ticker=o.symbol.split('.')[0];a.title=t('Перейти до Interactive Brokers — '+ticker,'Visit Interactive Brokers — '+ticker);a.setAttribute('aria-label',a.title);a.append(make('span','',t('Купити у брокера','Buy at broker')),externalIcon());return a;}
  function press(sel,key,value){$$(sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===value)));}
  function status(){const el=$('#market-status');if(!el)return;const available=options.filter(o=>quotes[o.symbol]).length;el.dataset.state=attempted&&!online&&!busy?'error':'ok';el.textContent=busy?t('Перевіряємо котирування…','Checking quotes…'):online?t(`Дані: ${available}/${options.length} · Перевірка джерела: ${sourceChecked?clock(sourceChecked):'—'}${sourceChecked&&Date.now()-sourceChecked>7200000?' · давно не перевірялись':''}`,`Quotes: ${available}/${options.length} · Source checked: ${sourceChecked?clock(sourceChecked):'—'}${sourceChecked&&Date.now()-sourceChecked>7200000?' · check overdue':''}`):attempted?t(available?'Не синхронізовано · збережені котирування':'Котирування недоступні',available?'Not synchronized · saved quotes':'Quotes unavailable'):t('Завантаження котирувань…','Loading quotes…');}
- function cards(){const grid=$('#market-grid');grid.replaceChildren();for(const o of options.filter(o=>o.group===region)){const q=quotes[o.symbol],price=num(q?.price),ch=delta(q);const b=make('button','market-stock');b.type='button';b.setAttribute('aria-pressed',String(symbol===o.symbol));const top=make('span','market-stock-top');top.append(brand(o));const meta=make('span');meta.style.minWidth='0';meta.append(make('span','market-stock-ticker',o.symbol),make('span','market-stock-exchange',o.exchange));top.append(meta);b.append(top,make('span','market-stock-company',o.name),make('span','market-stock-price',fmt(price,cash(q))));const sub=make('span','market-stock-meta');const c=make('span','market-change',pct(ch));color(c,ch);sub.append(c,make('span','',q?(stale(q)?t('Застарілі · ','Stale · '):'')+clock(q.asOf):t('Немає даних','No data')));b.append(sub);b.addEventListener('click',()=>{symbol=o.symbol;grid.querySelectorAll('.market-stock').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));plot();$('#market-chart-wrap')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});const shell=make('div','market-stock-shell');const info=make('button','company-info-button',t('Про компанію','About company'));info.type='button';info.addEventListener('click',()=>window.NbuCompany?.open(o.symbol,o.name,top.querySelector('img.is-loaded')?.src,fmt(price,cash(q))));shell.append(b,info,buyLink(o));grid.append(shell);}}
+ function cards(){const grid=$('#market-grid');grid.replaceChildren();for(const o of options.filter(o=>o.group===region)){const q=quotes[o.symbol],price=num(q?.price),ch=delta(q);const b=make('button','market-stock');b.type='button';b.setAttribute('aria-pressed',String(symbol===o.symbol));const top=make('span','market-stock-top');top.append(brand(o));const meta=make('span');meta.style.minWidth='0';meta.append(make('span','market-stock-ticker',o.symbol),make('span','market-stock-exchange',o.exchange));top.append(meta);b.append(top,make('span','market-stock-company',o.name),make('span','market-stock-price',fmt(price,cash(q))));const sub=make('span','market-stock-meta');const c=make('span','market-change',pct(ch));color(c,ch);sub.append(c,make('span','',q?(stale(q)?t('Застарілі · ','Stale · '):'')+clock(q.asOf):t('Немає даних','No data')));b.append(sub);b.addEventListener('click',()=>{symbol=o.symbol;grid.querySelectorAll('.market-stock').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));plot();$('#market-chart-wrap')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});const shell=make('div','market-stock-shell');const info=make('button','company-info-button',t('Про компанію','About company'));info.type='button';info.addEventListener('click',()=>showCompany(o.symbol,o.name,top.querySelector('img.is-loaded')?.src,fmt(price,cash(q))));shell.append(b,info,buyLink(o));grid.append(shell);}}
  const ns='http://www.w3.org/2000/svg';
  function sv(tag,attrs={},txt){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;return el;}
  function plot(){const o=options.find(x=>x.symbol===symbol),q=quotes[symbol],cc=cash(q),a=history(q),last=a[a.length-1],cut=period==='all'?-Infinity:(last?timestamp(last[0]):0)-(Number(period)-1)*86400000;const series=a.filter(([d])=>timestamp(d)>=cut),first=series[0],end=series[series.length-1],p=num(q?.price),d=delta(q),pd=first&&end&&series.length>1?(end[1]/first[1]-1)*100:null;
  const logo=$('#market-chart-brand');if(o&&logo.dataset.symbol!==symbol){logo.replaceChildren(brand(o));logo.dataset.symbol=symbol;}if(o){const ticker=o.symbol.split('.')[0];text('market-broker-symbol',t('Шукайте '+ticker+' · '+o.exchange+(ticker==='MHPC'?' · GDR':'')+'. Перехід на сайт брокера, без автоматичної купівлі.','Search '+ticker+' · '+o.exchange+(ticker==='MHPC'?' · GDR':'')+'. External broker site; no automatic purchase.'));}
- text('market-chart-name',symbol+' · '+(o?.name||''));const info=$('#market-company-info');info.textContent=t('Про компанію','About company');info.onclick=()=>window.NbuCompany?.open(symbol,o?.name,$('#market-chart-brand img.is-loaded')?.src,fmt(p,cc));text('market-chart-caption',q?t('Останнє котирування · ','Last quote · ')+clock(q.asOf)+(stale(q)?t(' · застарілі дані',' · stale'):''):t('Котирування недоступне','Quote unavailable'));text('market-chart-price',fmt(p,cc));text('market-chart-delta',pct(d));color($('#market-chart-delta'),d);const svg=$('#market-chart'),empty=$('#market-empty');svg.replaceChildren();$('#market-chart-tip').hidden=true;chartPoints=[];
+ text('market-chart-name',symbol+' · '+(o?.name||''));const info=$('#market-company-info');info.textContent=t('Про компанію','About company');info.onclick=()=>showCompany(symbol,o?.name,$('#market-chart-brand img.is-loaded')?.src,fmt(p,cc));text('market-chart-caption',q?t('Останнє котирування · ','Last quote · ')+clock(q.asOf)+(stale(q)?t(' · застарілі дані',' · stale'):''):t('Котирування недоступне','Quote unavailable'));text('market-chart-price',fmt(p,cc));text('market-chart-delta',pct(d));color($('#market-chart-delta'),d);const svg=$('#market-chart'),empty=$('#market-empty');svg.replaceChildren();$('#market-chart-tip').hidden=true;chartPoints=[];
  const vals=series.map(x=>x[1]);text('market-min',fmt(vals.length?Math.min(...vals):null,cc));text('market-max',fmt(vals.length?Math.max(...vals):null,cc));text('market-period-delta',pct(pd));color($('#market-period-delta'),pd);text('market-history-note',series.length?t(`${date(first[0])} — ${date(end[0])} · ${series.length} торгових днів`,`${date(first[0])} — ${date(end[0])} · ${series.length} trading days`):'');
  empty.hidden=series.length>=2;empty.textContent=t('Недостатньо історії за цей період','Not enough history for this period');if(series.length<2)return;
  const w=Math.max(240,Math.round(svg.clientWidth||700)),h=Math.max(180,Math.round(svg.clientHeight||300)),left=8,right=w-57,top=16,bottom=h-29;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max((hi-lo)*.10,hi*.005,.0001);lo-=pad;hi+=pad;const from=timestamp(first[0]),to=timestamp(end[0]);const x=d=>left+(timestamp(d)-from)/(to-from||1)*(right-left),y=v=>top+(hi-v)/(hi-lo)*(bottom-top);const lineColor=pd===null?'var(--accent)':pd>=0?'var(--positive)':'var(--negative)';const defs=sv('defs');const grad=sv('linearGradient',{id:'market-fill',x1:'0',x2:'0',y1:'0',y2:'1'});grad.append(sv('stop',{offset:'0%','stop-color':lineColor,'stop-opacity':.18}),sv('stop',{offset:'100%','stop-color':lineColor,'stop-opacity':0}));defs.append(grad);svg.append(defs);
@@ -103,9 +121,14 @@
  window.addEventListener('scroll',queueNav,{passive:true});window.addEventListener('resize',()=>{releaseNav();queueNav();});
  $$('.home-fold').forEach(d=>d.addEventListener('toggle',queueNav));navSelect(tabs.find(b=>b.classList.contains('is-current'))||tabs[0]);
  const fee=$('#fx-fee');function updateFee(){fee.style.setProperty('--fee-progress',(Number(fee.value)/Number(fee.max)*100)+'%');}fee?.addEventListener('input',updateFee);updateFee();window.addEventListener('load',updateFee);setTimeout(updateFee,300);
- function translate(){$$('[data-market-uk]').forEach(el=>el.textContent=t(el.dataset.marketUk,el.dataset.marketEn));render();}new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});
- let plotFrame=0;function schedulePlot(){if(!window.NbuHomeLite?.near('nbu-stocks'))return;if(!plotFrame)plotFrame=requestAnimationFrame(()=>{plotFrame=0;plot();});}if('ResizeObserver' in window)new ResizeObserver(schedulePlot).observe($('#market-chart-wrap'));else window.addEventListener('resize',schedulePlot);
+ function translate(){
+   $$('[data-market-uk]').forEach(el=>{
+     const text=t(el.dataset.marketUk,el.dataset.marketEn);
+     if(el.textContent!==text)el.textContent=text;
+   });
+   if(attempted)render();
+ }new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});
+ let plotFrame=0;function schedulePlot(){if(!attempted||!window.NbuHomeLite?.near('nbu-stocks'))return;if(!plotFrame)plotFrame=requestAnimationFrame(()=>{plotFrame=0;plot();});}if('ResizeObserver' in window)new ResizeObserver(schedulePlot).observe($('#market-chart-wrap'));else window.addEventListener('resize',schedulePlot);
  window.addEventListener('online',load);window.addEventListener('offline',()=>{online=false;status();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!checked||Date.now()-checked>=300000))load();});setInterval(()=>{if(!document.hidden)load();},300000);
- translate();window.NbuHomeLite?.watch('nbu-stocks',()=>{render();if(!checked||Date.now()-checked>=300000)load();});
+ translate();window.NbuHomeLite?.watch('nbu-stocks',()=>{profiles();render();if(!checked||Date.now()-checked>=300000)load();});
 })();
-
