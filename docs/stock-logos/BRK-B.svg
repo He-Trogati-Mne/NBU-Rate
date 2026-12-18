@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Berkshire Hathaway">
+<rect width="64" height="64" rx="10" fill="#182e53"/>
+<path fill="#fff" fill-rule="evenodd" d="M8 10h15c9 0 13 3 13 9 0 4-3 7-8 8 6 1 10 4 10 9 0 7-5 11-15 11H8v-2l4-1V13l-4-1zm11 3v13h3c5 0 7-3 7-7 0-5-3-6-7-6zm0 16v15h4c5 0 8-3 8-8s-3-7-9-7z"/>
+<path fill="#fff" stroke="#182e53" stroke-width="1.6" paint-order="stroke" d="M25 22h14v2l-3 1v11h12V25l-4-1v-2h15v2l-4 1v26l4 1v2H44v-2l4-1V39H36v12l3 1v2H25v-2l4-1V25l-4-1z"/>
+</svg>
