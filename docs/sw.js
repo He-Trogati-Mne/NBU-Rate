@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-202612160020';
+const CACHE_NAME = 'nbu-rate-202612181859';
 const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
 
 const MARKET_LOGOS = [
@@ -13,6 +13,27 @@ const MARKET_LOGOS = [
 const MARKET_LOGO_URLS = new Set(MARKET_LOGOS.map(file => new URL(file, self.registration.scope).href));
 
 const FILES = [
+  "./usd-example.js?v=202612181859",
+  "./ui/chrome.webp",
+  "./ui/edge.webp",
+  "./ui/firefox.webp",
+  "./ui/usdt.webp",
+  "./ui/brand.webp",
+  "./ui/author.webp",
+  "./home-feed-worker.js?v=202612180515",
+  "./home.min.css?v=202612181859",
+  "./chart-line.min.js?v=202612180515",
+
+  "./flags/gb.png",
+  "./flags/pl.png",
+  "./flags/eu.png",
+  "./flags/ua.png",
+  "./flags/us.png",
+  "./brand-lights.js?v=202612180515",
+  "./banks/compare.min.js?v=202612181859",
+  "./home-base.css?v=202612180101",
+  "./exchange-guide.css?v=202612181859",
+
   "./uptime/status-scroll.js?v=202612160006",
   "./seo-content.js?v=202612160007",
   "./privacy/presence-preference.js?v=202612160005",
@@ -25,7 +46,7 @@ const FILES = [
   "./cities/branch-directory.js?v=202612160001",
   "./cities/exchanger-directory.js?v=202612160001",
   "./presence.js?v=202612160016",
-  "./home-intro.js?v=202612160013",
+  "./home-intro.js?v=202612180515",
   "./pwa-system-bars.js?v=67b245c7f411",
   ...MARKET_LOGOS,
   "./stock-logos/TSLA-color.svg",
@@ -100,28 +121,28 @@ const FILES = [
   "./graphics/widgets-builder.js?v=1183371a19c3",
   "./home-interface.css?v=56b40de268b0",
   "./home-lite.css?v=b162441df41b",
-  "./home-lite.js?v=d845ade34208",
-  "./local-stock-map.js?v=31a7596dc0dd",
-  "./logo-catalog.js?v=3c9e3576e60f",
+  "./home-lite.js?v=202612180515",
+  "./local-stock-map.js?v=202612181859",
+  "./logo-catalog.js?v=202612181859",
   "./market-data.js?v=d258fbc130a2",
   "./market-page.js?v=202612160008",
   "./market-pages.css?v=fd3f5f7138a2",
-  "./nbu-app.js?v=202612160017",
-  "./original-crypto-map.js?v=b770921c298d",
+  "./nbu-app.min.js?v=202612181859",
+  "./original-crypto-map.js?v=202612181859",
   "./page-settings-init.js?v=4bff39f713b6",
   "./page-settings.js?v=7d44823c76c7",
-  "./portal.js?v=fc67eabe1059",
+  "./portal.js?v=202612180515",
   "./regional.css?v=9b6169035e76",
   "./regional.js?v=202612160001",
   "./secondary-brand.css?v=cb05e26f2649",
-  "./select-ui.js?v=f426a58bf5fd",
+  "./select-ui.js?v=202612180515",
   "./shared-footer.css?v=202612160003",
   "./shared-footer.js?v=202612160003",
   "./site-scrollbars.css?v=d6781013fcc8",
   "./site-shell.css?v=2acba663dcac",
   "./site-update.js?v=ea49a58e1d65",
   "./stock-chart.js?v=6e284326b4a6",
-  "./stocks-home.js?v=e52a1eaa0b5b",
+  "./stocks-home.js?v=202612180515",
   "./stocks/mobile.css?v=fe35846e0107",
   "./uah-compat.js?v=b243d484b5ef",
   "./ui-translations.js?v=e9694ee16fc0",
@@ -130,8 +151,56 @@ const FILES = [
 ];
 
 const STATIC_ASSETS = new Set(FILES.filter(file => /\.(?:css|js)\?v=[a-f0-9]{12}$/.test(file)).map(file => new URL(file, self.registration.scope).href));
-const STATIC_PATHS = new Set([...STATIC_ASSETS].map(file => new URL(file).pathname));
 
+// Only the start screen and offline fallback are installed eagerly.
+// Section-specific assets are cached when requested.
+const SHELL = new Set([
+  './usd-example.js',
+  './ui/chrome.webp',
+  './ui/edge.webp',
+  './ui/firefox.webp',
+  './ui/usdt.webp',
+  './ui/brand.webp',
+  './ui/author.webp',
+  './home-feed-worker.js',
+
+  './brand-lights.js',
+  './cache-recovery.js',
+  './chart-fallback.js',
+  './company-profiles.css',
+  './crypto-logos.json',
+  './extension-preview.js',
+  './favicon/web-app-manifest-192x192.png',
+  './favicon/web-app-manifest-512x512.png',
+  './flags/eu.png',
+  './flags/gb.png',
+  './flags/pl.png',
+  './flags/ua.png',
+  './flags/us.png',
+  './home.min.css',
+  './home-intro.js',
+  './home-lite.js',
+  './local-stock-map.js',
+  './logo-catalog.js',
+  './manifest-android.webmanifest',
+  './manifest.webmanifest',
+  './nbu-app.min.js',
+  './nbu.webp',
+  './offline.html',
+  './original-crypto-map.js',
+  './portal.js',
+  './presence.js',
+  './pwa-system-bars.js',
+  './select-ui.js',
+  './seo-content.js',
+  './shared-footer.js',
+  './site-update.js',
+  './stock-logos.json',
+  './stocks-home.js',
+  './uah-compat.js',
+  './ui-translations.js',
+]);
+const STATIC_PATHS = new Set([...STATIC_ASSETS,...SHELL].map(file => new URL(file,self.registration.scope).pathname));
 const OFFLINE_URL = new URL('./index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
@@ -142,11 +211,18 @@ self.addEventListener('install', event => {
       throw new Error('Cannot install PWA: new index.html unavailable');
     }
     await cache.put(OFFLINE_URL, shell);
-    await Promise.allSettled(FILES.filter(file => file !== './' && file !== './index.html').map(async file => {
+    await Promise.allSettled(FILES.filter(file => SHELL.has(file.split('?')[0])).map(async file => {
       const url = new URL(file, self.registration.scope);
-      const response = await fetch(url, {cache: 'reload'});
+      const versioned = STATIC_ASSETS.has(url.href);
+      const response = await fetch(url, {cache: versioned ? 'force-cache' : 'no-cache', priority:'low'});
       if (response.ok) await cache.put(url.href, response);
     }));
+    for (const path of ['./home.min.css', './nbu-app.min.js', './offline.html']) {
+      const name = FILES.find(file => file.split('?')[0] === path);
+      if (!name || !(await cache.match(new URL(name,self.registration.scope).href))) {
+        throw new Error('Incomplete offline installation: ' + path);
+      }
+    }
     await self.skipWaiting();
   })());
 });
