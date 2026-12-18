@@ -13,7 +13,7 @@
         const DATA_JSDELIVR = 'https://cdn.jsdelivr.net/gh/He-Trogati-Mne/nbu-rate-data@main/data';
         const BASE_DATA_URL = DATA;
 
-        const COINGECKO_FALLBACK = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,tether,binancecoin,solana,usd-coin,ripple,cardano,dogecoin,avalanche-2,tron,the-open-network,chainlink,polkadot,litecoin,dai,wrapped-bitcoin,uniswap,near,aptos,arbitrum,optimism,sui,stellar&order=market_cap_desc&per_page=25&page=1&sparkline=true&price_change_percentage=24h';
+
 
         const URLS = {
             nbu:     `${BASE_DATA_URL}/nbu.json`,
@@ -45,7 +45,7 @@
             NEAR:'#00C1DE', APT:'#00D9A5', ARB:'#12AAFF', OP:'#FF0420',
             SUI:'#4DA2FF', XLM:'#14B6E7'
         };
-        const HIDDEN_CRYPTO = new Set(['SHIB']);
+
 
         const CURRENCIES = [
             'USD','EUR','GBP','PLN','CNY','CHF','JPY','CAD','AUD','TRY',
@@ -280,7 +280,7 @@
             const safe=/^[A-Z0-9]{1,16}$/.test(sym)?sym:'?';
             const fallbackColor=CRYPTO_COLORS[safe]||'#666';
             const local=cryptoLogoMap[safe]||'';
-            const candidates=window.NbuLogos.candidates('crypto',safe,local);
+            const candidates=safe==='USDT' ? ['./ui/usdt.webp'] : window.NbuLogos.candidates('crypto',safe,local);
             if(candidates.length)return `<img class="crypto-icon" src="${candidates[0]}" data-symbol="${safe}" data-local="${local}" data-color="${fallbackColor}" alt="${safe}" width="24" height="24" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.NbuLogos.cryptoError(this)">`;
             return `<span class="crypto-icon-fallback" style="background:${fallbackColor}" aria-label="${safe}">${safe.charAt(0)}</span>`;
         }
@@ -377,27 +377,10 @@
             const urls = [`${DATA}/${name}.json`, `${DATA_JSDELIVR}/${name}.json`];
             const read = async url => {
                 try {
-                    const res = name === 'crypto'
-                        ? await fetchWithTimeout(url, Math.min(timeout, 8000), 0, 'no-cache')
-                        : await fetchWithTimeout(`${url}?t=${Date.now()}`, timeout, 0);
+                    const res = await fetchWithTimeout(`${url}?t=${Date.now()}`, timeout, 0);
                     return res.ok ? await res.json() : null;
                 } catch (_) { return null; }
             };
-            if (name === 'crypto') {
-                const primary = await read(urls[0]);
-                const stamp = dataTimestamp(primary?.updatedAt);
-                const coins = normalizeCryptoData(primary);
-                const previous = cryptoCoins;
-                const coverage = new Map(coins.map(c => [c.symbol, c]));
-                // Fresh, usable primary data avoids downloading a second large JSON.
-                // If a previous coin or history is missing, keep the original merge fallback.
-                const complete = coins.length > 0 && coins.some(c => c.symbol === 'BTC') &&
-                    coins.some(c => c.symbol === 'USDT') && coins.every(c => Object.keys(c.history).length >= 2) &&
-                    previous.every(c => coverage.has(c.symbol) &&
-                        Object.keys(coverage.get(c.symbol).history).length >= Object.keys(c.history).length);
-                if (complete && stamp >= cryptoUpdatedAt && Date.now()-stamp <= 35*60*1000 && stamp <= Date.now()+60000) return [primary];
-                return [primary, await read(urls[1])].filter(x => x && typeof x === 'object');
-            }
             const results = await Promise.all(urls.map(read));
             return results.filter(x => x && typeof x === 'object');
         }
@@ -409,8 +392,6 @@
         let historyDiskWrite = Promise.resolve();
         function loadHistoryCache() {
             try {
-                const boot=window.__nbuHistoryBoot;
-                if (boot) { const c=boot.cached; boot.cached=null; return c; }
                 const raw = safeLS.getItem(HISTORY_CACHE_KEY); if (!raw) return null;
                 const c = JSON.parse(raw);
                 if ((c.formatVersion || 1) < HISTORY_FORMAT_VERSION) {
@@ -419,26 +400,53 @@
                 return c;
             } catch { return null; }
         }
-        function saveHistoryCache(data, timestamp = Date.now()) {
+
+        async function readArchive(response) {
+            if (!window.Worker) return response.json();
+            let worker;
+            try {worker = new Worker(marketModule);}catch {return response.json();}
             try {
-                const serialized=JSON.stringify({timestamp,formatVersion:HISTORY_FORMAT_VERSION,data});
-                // LocalStorage is fastest on repeat visits. A large dataset may exceed its quota.
-                let stored=false;
-                try { localStorage.setItem(HISTORY_CACHE_KEY,serialized); stored=true; } catch (_) {}
-                if (!stored && window.caches) {
-                    // Avoid retaining an older local snapshot that would mask the disk fallback.
-                    safeLS.removeItem(HISTORY_CACHE_KEY);
-                    historyDiskWrite=historyDiskWrite.catch(()=>{}).then(async()=>{
-                        const cache=await caches.open(HISTORY_DISK_CACHE);
-                        await cache.put(HISTORY_DISK_URL,new Response(serialized,{headers:{'Content-Type':'application/json'}}));
-                    }).catch(()=>{});
-                }
-            } catch (_) {}
+                const buffer=await response.arrayBuffer();
+                return await new Promise((resolve,reject)=>{
+                    const data=Object.create(null);
+                    worker.onerror=e=>{
+                        e.preventDefault();
+                        try{resolve(JSON.parse(new TextDecoder().decode(buffer)));}catch(err){reject(err);}
+                    };
+                    worker.onmessage=({data:msg})=>{
+                        if(msg.type==='rows') Object.assign(data,msg.rows);
+                        if(msg.type==='error') reject(new Error(msg.message));
+                        if(msg.type==='done') resolve({timestamp:msg.timestamp,formatVersion:msg.formatVersion,data});
+                    };
+                    worker.postMessage({type:'history',buffer});
+                });
+            } finally {worker.terminate();}
+        }
+        // A fresh response already contains the full archive. Keep corrections separately.
+        const overlayKey=HISTORY_CACHE_KEY+'_latest';
+        function saveHistoryCache(data,timestamp,raw) {
+            try {
+                const latest=Object.keys(data).sort().slice(-12);
+                safeLS.setItem(overlayKey,JSON.stringify({timestamp,data:Object.fromEntries(latest.map(d=>[d,data[d]]))}));
+            } catch {}
+            if (!raw || !window.caches) return;
+            historyDiskWrite=historyDiskWrite.catch(()=>{}).then(async()=>{
+                const cache=await caches.open(HISTORY_DISK_CACHE);
+                const body=raw===true ? JSON.stringify({formatVersion:HISTORY_FORMAT_VERSION,data}) : raw.body;
+                const headers={'Content-Type':'application/json','X-Nbu-Timestamp':String(timestamp)};
+                await cache.put(HISTORY_DISK_URL,new Response(body,{headers}));
+                safeLS.removeItem(HISTORY_CACHE_KEY);
+            }).catch(()=>{});
         }
         function applyHistoryCache(cached) {
             if (!cached || (cached.formatVersion||1)<HISTORY_FORMAT_VERSION || !hasFullHistory(cached.data)) return false;
             if (fullHistoryReady) return false;
-            historicalRates = mergeHistory(cached.data, historicalRates);
+            try {
+                const extra=JSON.parse(safeLS.getItem(overlayKey)||'null');
+                if(extra?.timestamp===cached.timestamp) mergeHistory(cached.data,extra.data);
+            }catch{}
+            historicalRates = mergeHistory(cached.data, recentHistoryOverlay);
+            mergeLiveIntoHistory();
             historyCacheTimestamp = Number(cached.timestamp) || 0;
             historyNeedsRefresh = Date.now()-historyCacheTimestamp > HISTORY_CACHE_TTL;
             fullHistoryReady = true;
@@ -452,7 +460,9 @@
                 const cache=await caches.open(HISTORY_DISK_CACHE);
                 const response=await cache.match(HISTORY_DISK_URL);
                 if(!response)return false;
-                return applyHistoryCache(await response.json());
+                const cached=await readArchive(response);
+                cached.timestamp=Number(response.headers.get('X-Nbu-Timestamp'))||cached.timestamp;
+                return applyHistoryCache(cached);
             } catch (_) { return false; }
         }
 
@@ -631,9 +641,9 @@
             }
         }
 
-        function applyTranslations() {
-            document.documentElement.setAttribute('lang', currentLang);
-            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+        function applyTranslations(initial=false) {
+            if(document.documentElement.lang!==currentLang)document.documentElement.lang=currentLang;
+            document.querySelectorAll('[data-i18n]').forEach(el => { const text=t(el.dataset.i18n); if(el.textContent!==text) el.textContent=text; });
             document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
             const si = $('#picker-search'); if (si) si.placeholder = t('picker_search');
             $$('.period-btn').forEach(btn => { btn.textContent = t('period_' + btn.dataset.period.toLowerCase()); });
@@ -647,8 +657,7 @@
             if ($('#picker-modal').classList.contains('visible')) renderPickerList($('#picker-search').value);
             if ($('#crypto-chart-modal').classList.contains('visible')) renderCryptoModalChart();
             updateBankNamesForLanguage();
-            fxTranslate();
-            syncChartPair();
+            if (!initial) {fxTranslate();syncChartPair();}
         }
         function initLanguage() {
             $$('#lang-switch button').forEach(btn => {
@@ -691,11 +700,13 @@
         }
         function formatDate(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
         function rateDecimals(n, base = currentDecimals()) { return Number.isFinite(n) && n !== 0 && Math.abs(n) < 0.1 ? Math.max(base, Math.min(10, Math.ceil(-Math.log10(Math.abs(n))) + 2)) : base; }
+        const currencyFormats = new Map();
         function formatNumber(num, decimals = null) {
             const n = Number(num);
             if (num == null || num === '' || isNaN(n)) return '—';
             const d = rateDecimals(n, decimals == null ? currentDecimals() : decimals);
-            return n.toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d });
+            if(!currencyFormats.has(d))currencyFormats.set(d,new Intl.NumberFormat('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d}));
+            return currencyFormats.get(d).format(n);
         }
         function formatCryptoUsd(num) {
             const n = Number(num);
@@ -730,6 +741,7 @@
             liveRates = Object.fromEntries(snapshot.rates.map(r => [r.cc, r]));
             liveDate = formatDate(snapshot.date);
             liveUpdatedAt = snapshot.updatedAt;
+            window.NbuExample?.accept(liveRates.USD);
             syncChartPair();
         }
         async function loadLiveRates(source) {
@@ -823,7 +835,8 @@
                 catch (e) { console.warn('NBU recent history unavailable:', e.message); }
             }
             mergeLiveIntoHistory();
-            if (fullHistoryReady && changed) saveHistoryCache(historicalRates, historyCacheTimestamp || Date.now());
+            if (changed && (fullHistoryReady || Object.keys(historicalRates).length>1))
+                saveHistoryCache(historicalRates, historyCacheTimestamp || Date.now());
         }
 
         async function fetchRecentHistory() {
@@ -868,23 +881,18 @@
 
             for (const urlBase of [URLS_RAW.history, `${DATA_JSDELIVR}/nbu-history.json`]) {
                 try {
-                    let json;
-                    const boot=window.__nbuHistoryBoot;
-                    if(urlBase===URLS_RAW.history && boot?.request){
-                        const early=boot.request;boot.request=null;json=await early;
-                    }else{
-                        const res=await fetchWithTimeout(urlBase,10000,0,'no-cache');
-                        if(!res.ok)continue;
-                        json=await res.json();
-                    }
+                    const res=await fetchWithTimeout(urlBase,10000,0,'no-cache');
+                    if(!res.ok)continue;
+                    const raw=window.caches ? res.clone() : null;
+                    const json=await readArchive(res);
                     if (!json || (json.formatVersion || 1) < HISTORY_FORMAT_VERSION) continue;
                     const data = json.data || {};
                     if (!hasFullHistory(data)) continue;
-                    mergeHistory(historicalRates, data);
+                    historicalRates=data;
                     mergeHistory(historicalRates, recentHistoryOverlay);
                     mergeLiveIntoHistory();
                     historyCacheTimestamp = Date.now();
-                    saveHistoryCache(historicalRates, historyCacheTimestamp);
+                    saveHistoryCache(historicalRates, historyCacheTimestamp, raw);
                     const dates = Object.keys(historicalRates).sort();
                     latestDate = dates[dates.length - 1] || '';
                     fullHistoryReady = true;
@@ -910,7 +918,7 @@
             mergeHistory(historicalRates, recentHistoryOverlay);
             mergeLiveIntoHistory();
             historyCacheTimestamp = Date.now();
-            saveHistoryCache(historicalRates, historyCacheTimestamp);
+            saveHistoryCache(historicalRates, historyCacheTimestamp, true);
             fullHistoryReady = true;
             historyNeedsRefresh = false;
         }
@@ -920,7 +928,13 @@
             if(historyLoadPromise) return historyLoadPromise;
             if(!historyNeedsRefresh || Date.now()<historyRetryAt) return Promise.resolve();
             historyLoading=true;
-            historyLoadPromise=loadHistoryNBU(true).catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{
+            historyLoadPromise=(async()=>{
+                if (!fullHistoryReady && (await hydrateHistoryDisk() || hydrateHistoryCache())) {
+                    renderChart();
+                    if(Object.keys(liveRates).length)renderCards(liveRates);
+                }
+                await loadHistoryNBU(true);
+            })().catch(()=>{historyRetryAt=Date.now()+60000;}).finally(()=>{
                 historyLoading=false;historyLoadPromise=null;
                 renderChart();
                 if(Object.keys(liveRates).length) renderCards(liveRates);
@@ -935,48 +949,29 @@
         async function loadAllInternal() {
             const container = $('#current-rates');
             lastPollStarted=Date.now();
-            // Hydrate the HTML snapshot immediately, then validate against cache and live feeds.
-            try {
-                const seed = normalizeNbuSnapshot(JSON.parse($('#nbu-prerender-data')?.textContent || 'null'));
-                if (seed && isNewerNbu(seed, normalizeNbuSnapshot(Object.values(liveRates), liveUpdatedAt))) {
-                    applyNbuSnapshot(seed);
-                    liveFromCache = true;
-                    renderCards(liveRates);
-                    initConverter(liveRates);
-                    fxRefreshAll();
-                }
-            } catch (_) { /* No build-time snapshot; normal fetch path remains. */ }
-            updateLiveStatus('loading');
-
-            // Start the chart engine, cached history and network refresh independently.
-            loadChartLibrary();
-            hydrateHistoryCache();
-            // Read the persistent fallback in parallel; the first valid snapshot wins.
-            hydrateHistoryDisk().then(ready=>{if(ready){renderChart();if(Object.keys(liveRates).length)renderCards(liveRates);}});
-            const historyTask = needsFullHistory() ? ensureFullHistory() : Promise.resolve();
-            renderChart();
-            // Crypto is useful in the converter too, but must not crowd the initial history transfer.
-            const loadSecondarySections = () => { if(document.hidden)return; loadCrypto(); if(window.NbuHomeLite?.near('card-rates-card')) initBankCarousel(); };
-            Promise.race([historyTask, new Promise(resolve=>setTimeout(resolve,2000))]).then(()=>{
-                if ('requestIdleCallback' in window) requestIdleCallback(loadSecondarySections, {timeout:500});
-                else setTimeout(loadSecondarySections, 0);
-            });
-
-            let liveHistoryChanged = false;
-            const saved = cachedSnapshot('nbu');
-            const stale = normalizeNbuSnapshot(saved?.data, saved?.updatedAt);
-            if (stale) {
-                if (!liveSyncedAt) liveSyncedAt = dataTimestamp(saved?.timestamp);
-                if (isNewerNbu(stale, normalizeNbuSnapshot(Object.values(liveRates), liveUpdatedAt))) applyNbuSnapshot(stale);
-                if (Object.keys(liveRates).length > 0) {
-                    liveHistoryChanged = mergeLiveIntoHistory();
-                    renderCards(liveRates);
-                    initConverter(liveRates);
-                    fxRefreshAll();
-                    renderChart();
-                }
+            try{
+                const previous=JSON.parse(safeLS.getItem(overlayKey)||'null');
+                if(previous?.data && Date.now()-previous.timestamp<=HISTORY_CACHE_TTL)
+                    mergeHistory(historicalRates,previous.data);
+            }catch{}
+            // Select the newest local snapshot before updating any controls.
+            let seed=null;
+            try{ seed=normalizeNbuSnapshot(JSON.parse($('#nbu-prerender-data')?.textContent||'null')); }catch{}
+            const saved=cachedSnapshot('nbu');
+            const stale=normalizeNbuSnapshot(saved?.data,saved?.updatedAt);
+            const initial=stale&&isNewerNbu(stale,seed)?stale:seed;
+            let liveHistoryChanged=false;
+            if(initial&&isNewerNbu(initial,normalizeNbuSnapshot(Object.values(liveRates),liveUpdatedAt))){
+                applyNbuSnapshot(initial);
+                liveFromCache=true;
+                if(initial===stale&&!liveSyncedAt)liveSyncedAt=dataTimestamp(saved?.timestamp);
+                liveHistoryChanged=mergeLiveIntoHistory();
+                renderCards(liveRates);
+                initConverter(liveRates);
+                fxRefreshAll();
             }
-
+            renderChart();
+            const initialQuotes=liveRates;
             try {
                 updateLiveStatus('loading');
                 await loadLiveRates('nbu');
@@ -984,9 +979,15 @@
                 if (Object.keys(liveRates).length === 0) throw new Error('Empty');
 
                 liveHistoryChanged = mergeLiveIntoHistory() || liveHistoryChanged;
-                renderCards(liveRates);
-                initConverter(liveRates);
-                fxRefreshAll(); if (!liveFromCache) fxCheckAlert();
+                const codes=Object.keys(liveRates);
+                if(codes.length!==Object.keys(initialQuotes).length||codes.some(code=>{
+                    const r=initialQuotes[code];return !r||r.rate!==liveRates[code].rate||r.date!==liveRates[code].date;
+                })){
+                    renderCards(liveRates);
+                    initConverter(liveRates);
+                    fxRefreshAll();
+                }
+                if(!liveFromCache)fxCheckAlert();
                 updateLiveStatus();
                 renderChart();
                 // Recent missing days are repaired independently; never block the first chart.
@@ -1005,16 +1006,33 @@
             }
         }
 
+
         function renderCards(rates) {
             const container = $('#current-rates');
-            const allDates = Object.keys(historicalRates).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
             const rateDateIso = toRateDateIso(liveDate);
-            const prevDate = allDates.filter(date => rateDateIso && date < rateDateIso).pop();
+            let prevDate='';
+            for(const date in historicalRates) if(date<rateDateIso && date>prevDate) prevDate=date;
             const prevRates = prevDate ? historicalRates[prevDate] : null;
 
-            let html = '';
-            CURRENCIES.forEach(code => {
-                const item = rates[code]; if (!item) return;
+            if(!container.dataset.quotesBound){
+                container.dataset.quotesBound='1';
+                container.addEventListener('click',event=>{
+                    const card=event.target.closest('[data-currency]');
+                    if(!card)return;
+                    currentCurrency=card.dataset.currency;
+                    syncChartPair();
+                    renderChart();
+                });
+            }
+            const codes=CURRENCIES.filter(code=>rates[code]);
+            const cards=Array.from(container.children);
+            if(codes.length!==cards.length || codes.some((code,i)=>cards[i].dataset.currency!==code)){
+                container.innerHTML=codes.map(code=>`<div class="rate-card" data-currency="${code}">
+                    <div class="rate-card-head">${flagHtml(code)}<span class="rate-code">${code}</span></div>
+                    <div class="rate-name"></div><div class="rate-value"></div></div>`).join('');
+            }
+            codes.forEach((code,index)=>{
+                const item=rates[code], card=container.children[index];
                 const dec = rateDecimals(Number(item.rate));
                 const eps = 0.5 * Math.pow(10, -dec);
                 let direction = 'flat', delta = null, symbol = '●', label = 'Без змін', text = (0).toFixed(dec);
@@ -1025,22 +1043,26 @@
                     else if (delta < -eps) { direction='down'; symbol='▼'; label='Падіння';   text=delta.toFixed(dec); }
                 }
                 const rateClass = direction === 'up' ? 'up' : direction === 'down' ? 'down' : '';
-                html += `<div class="rate-card ${code === currentCurrency ? 'active' : ''}" data-currency="${code}">
-                    <div class="rate-card-head">${flagHtml(code)}<span class="rate-code">${code}</span></div>
-                    <div class="rate-name">${currencyName(code)}</div>
-                    <div class="rate-value ${rateClass}">${formatNumber(item.rate, dec)} ₴</div>
-                    ${direction !== 'flat' ? `<div class="rate-change ${direction}"><span>${symbol}</span><span>${text}</span><span class="change-label">${label}</span></div>` : ''}
-                </div>`;
-            });
-            container.innerHTML = html;
-            container.querySelectorAll('.rate-card').forEach(card => {
-                card.addEventListener('click', () => {
-                    currentCurrency = card.dataset.currency;
-                    syncChartPair();
-                    container.querySelectorAll('.rate-card').forEach(c => c.classList.remove('active'));
-                    card.classList.add('active');
-                    renderChart();
-                });
+                card.classList.toggle('active',code===currentCurrency);
+                const name=card.querySelector('.rate-name'),value=card.querySelector('.rate-value');
+                const title=currencyName(code), quote=formatNumber(item.rate,dec)+' ₴';
+                if(name.textContent!==title)name.textContent=title;
+                if(value.dataset.quote!==quote){
+                    if(value.textContent!==quote)value.textContent=quote;
+                    value.dataset.quote=quote;
+                }
+                const cls=rateClass?'rate-value '+rateClass:'rate-value';
+                if(value.className!==cls)value.className=cls;
+                let change=card.querySelector('.rate-change');
+                if(direction==='flat'){change?.remove();return;}
+                if(change?.dataset.delta===text)return;
+                if(!change){
+                    change=document.createElement('div');
+                    card.append(change);
+                }
+                change.className='rate-change '+direction;
+                change.dataset.delta=text;
+                change.innerHTML=`<span>${symbol}</span><span>${text}</span><span class="change-label">${label}</span>`;
             });
         }
 
@@ -1360,56 +1382,51 @@
         }
 
         // =============== CRYPTO ===============
-        function normalizeCryptoData(raw) {
-            if (!raw) return [];
-            let list = [];
-            if (Array.isArray(raw)) {
-                list = raw;
-            } else if (typeof raw === 'object') {
-                if (Array.isArray(raw.data?.coins)) list = raw.data.coins;
-                else if (Array.isArray(raw.data)) list = raw.data;
-                else if (Array.isArray(raw.coins)) list = raw.coins;
-                else if (Array.isArray(raw.rates)) list = raw.rates;
-                else if (raw.data && typeof raw.data === 'object') {
-                    list = Object.entries(raw.data).map(([key, val]) =>
-                        (val && typeof val === 'object') ? { symbol: val.symbol || key, name: val.name || key, ...val } : null
-                    ).filter(Boolean);
-                } else {
-                    list = Object.entries(raw).map(([key, val]) =>
-                        (val && typeof val === 'object') ? { symbol: val.symbol || key, name: val.name || key, ...val } : null
-                    ).filter(Boolean);
+
+        const marketModule = './home-feed-worker.js?v=202612180515';
+        let cryptoWorker, fallbackModule;
+        function fetchCoins() {
+            const coins=[];
+            const legacy=cryptoCoins.length ? null : safeLS.getItem(cacheKey('crypto'));
+            function receive(msg) {
+                if(msg.type==='saved') safeLS.removeItem(cacheKey('crypto'));
+                if(msg.type==='quotes' && !cryptoCoins.length) {
+                    cryptoDataMap=Object.fromEntries(msg.coins.map(c=>[c.symbol,c]));
+                    fxUpdateMulti();fxDrawSpread();
+                }
+                if(msg.type==='coin') coins.push(msg.coin);
+                if(msg.type==='done' && coins.length && msg.updatedAt>=cryptoUpdatedAt) {
+                    cryptoCoins=coins;
+                    cryptoUpdatedAt=msg.updatedAt;
                 }
             }
-            return list.map(c => {
-                if (!c || typeof c !== 'object') return null;
-                const sym = String(c.symbol || c.code || '').toUpperCase();
-                if (!sym || HIDDEN_CRYPTO.has(sym)) return null;
-                const price = Number(c.current_price ?? c.price ?? c.usd ?? c.rate ?? 0);
-                const change24h = Number(c.price_change_percentage_24h ?? c.change24h ?? c.usd_24h_change ?? 0) || 0;
-                const hist = {};
-                if (Array.isArray(c.sparkline_in_7d?.price)) {
-                    const now = Date.now();
-                    c.sparkline_in_7d.price.forEach((p, i) => {
-                        const d = new Date(now - (c.sparkline_in_7d.price.length - i) * 3600 * 1000).toISOString().slice(0, 10);
-                        const numVal = Number(p);
-                        if (!isNaN(numVal)) hist[d] = numVal;
-                    });
+            async function fallback(){
+                coins.length=0;
+                if(!window.nbuRefreshCrypto) {
+                    fallbackModule ||= new Promise((resolve,reject)=>{
+                        const script=document.createElement('script');
+                        script.src=marketModule;script.onload=resolve;script.onerror=reject;
+                        document.head.append(script);
+                    }).catch(e=>{fallbackModule=null;throw e;});
+                    await fallbackModule;
                 }
-                if (c.history && typeof c.history === 'object') {
-                    Object.entries(c.history).forEach(([k, v]) => {
-                        const numVal = Number(v);
-                        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(numVal) && numVal > 0) hist[k] = numVal;
-                    });
-                }
-                return {
-                    symbol: sym,
-                    name: c.name || sym,
-                    image: c.image || null,
-                    price,
-                    change24h,
-                    history: hist
+                await window.nbuRefreshCrypto(legacy,receive);
+            }
+            if(!window.Worker || window.nbuRefreshCrypto) return fallback();
+            return new Promise((resolve,reject)=>{
+                try { cryptoWorker ||= new Worker(marketModule); }
+                catch { resolve(fallback());return; }
+                cryptoWorker.onerror=e=>{
+                    e.preventDefault();cryptoWorker.terminate();cryptoWorker=null;
+                    resolve(fallback());
                 };
-            }).filter(c => c && !isNaN(c.price) && c.price > 0);
+                cryptoWorker.onmessage=({data})=>{
+                    receive(data);
+                    if(data.type==='error') reject(new Error(data.message));
+                    if(data.type==='done') resolve();
+                };
+                cryptoWorker.postMessage({legacy});
+            });
         }
 
         async function loadCrypto() {
@@ -1422,41 +1439,7 @@
         async function refreshCrypto() {
             const grid = $('#crypto-grid'); if (!grid) return;
             try {
-                await loadCryptoLogos();
-                const cached = cachedSnapshot('crypto');
-                const local = normalizeCryptoData(cached?.data);
-                if (!cryptoCoins.length && local.length) {
-                    cryptoCoins = local; cryptoUpdatedAt = dataTimestamp(cached?.updatedAt);
-                    cryptoDataMap = Object.fromEntries(local.map(c => [c.symbol,c]));
-                    renderCryptoCards();
-                }
-                const feeds = await fetchFeedCandidates('crypto');
-                const candidates = feeds.map(raw => ({raw, updatedAt:dataTimestamp(raw.updatedAt), historyAt:dataTimestamp(raw.historyCheckedAt), normalized:normalizeCryptoData(raw)})).filter(x => x.normalized.length);
-                const best = chooseNewest(candidates);
-                if (best) {
-
-                    const previous = cryptoCoins.length ? cryptoCoins : local;
-                    const historyBySymbol = new Map();
-                    const addHistory = coins => coins.forEach(c => {
-                        const prior = historyBySymbol.get(c.symbol) || {};
-                        historyBySymbol.set(c.symbol, {...prior, ...c.history});
-                    });
-                    addHistory(previous);
-                    [...candidates].sort((a,b)=>(a.historyAt || a.updatedAt)-(b.historyAt || b.updatedAt)).forEach(x=>addHistory(x.normalized));
-                    const quoteBase = !cryptoCoins.length || best.updatedAt >= cryptoUpdatedAt ? best.normalized : cryptoCoins;
-                    const quoteDate = new Date(Math.max(cryptoUpdatedAt || 0,best.updatedAt || 0)).toISOString().slice(0,10);
-                    cryptoCoins = quoteBase.map(c=>{
-                        const history = {...historyBySymbol.get(c.symbol)};
-                        if (c.history?.[quoteDate] > 0) history[quoteDate] = c.history[quoteDate];
-                        return {...c,history};
-                    });
-                    cryptoUpdatedAt = Math.max(cryptoUpdatedAt || 0,best.updatedAt);
-                    saveLiveCache('crypto', {coins:cryptoCoins}, cryptoUpdatedAt);
-                } else if (!cryptoCoins.length) {
-                    const res = await fetchWithTimeout(COINGECKO_FALLBACK, REQUEST_TIMEOUT, 0);
-                    if (res.ok) cryptoCoins = normalizeCryptoData(await res.json());
-                }
-                if (!cryptoCoins.length) throw new Error('Empty crypto data');
+                await Promise.all([loadCryptoLogos(), fetchCoins()]);
                 cryptoDataMap = Object.fromEntries(cryptoCoins.map(c => [c.symbol,c]));
                 if (activeCryptoCoin && cryptoDataMap[activeCryptoCoin.symbol]) activeCryptoCoin = cryptoDataMap[activeCryptoCoin.symbol];
                 renderCryptoCards();
@@ -1717,7 +1700,7 @@
             args.inChartArea=!!a&&ev.x>=a.left&&ev.x<=a.right&&ev.y>=a.top&&ev.y<=a.bottom;
         }};
         let chartDates=[],chartLibraryPromise=null,chartLibrarySettled=false;
-        function loadChartLibrary(){if(chartLibraryPromise)return chartLibraryPromise;chartLibraryPromise=new Promise(resolve=>{const script=document.createElement('script');script.src='./chart.umd.min.js?v=e9b0f8751060';script.async=true;script.fetchPriority='high';const finish=()=>{chartLibrarySettled=true;if(typeof Chart?.register==='function')Chart.register(historicEventsPlugin);resolve();};script.onload=finish;script.onerror=finish;document.head.append(script);});return chartLibraryPromise;}
+        function loadChartLibrary(){if(chartLibraryPromise)return chartLibraryPromise;chartLibraryPromise=new Promise(resolve=>{const script=document.createElement('script');script.src='./chart-line.min.js?v=202612180515';script.async=true;script.fetchPriority='high';const finish=()=>{chartLibrarySettled=true;if(typeof Chart?.register==='function')Chart.register(historicEventsPlugin);resolve();};script.onload=finish;script.onerror=finish;document.head.append(script);});return chartLibraryPromise;}
         let chartRenderQueued=false,cryptoRenderQueued=false;
         let chartWaitTimer=0;
         function chartLoadingNotice(container,notice,failed){
@@ -1736,7 +1719,8 @@
         function syncChartPair(){
             const base=$('#home-chart-base'),quote=$('#home-chart-quote');
             if(!base||!quote)return;
-            const available=CURRENCIES.filter(code=>Object.keys(liveRates).length===0||!!liveRates[code]);
+            const empty=Object.keys(liveRates).length===0;
+            const available=empty?CURRENCIES:CURRENCIES.filter(code=>!!liveRates[code]);
             const quoteCodes=['UAH',...available];
             const refreshOptions=(select,wanted)=>{
                 if([...select.options].map(o=>o.value).join('|')!==wanted.join('|'))
@@ -1762,8 +1746,6 @@
         }
         function initChartPair(){
             const base=$('#home-chart-base'),quote=$('#home-chart-quote');if(!base||!quote)return;
-            base.replaceChildren(...CURRENCIES.map(c=>new Option(c,c)));
-            quote.replaceChildren(...['UAH',...CURRENCIES].map(c=>new Option(c,c)));
             base.addEventListener('change',()=>{currentCurrency=base.value;syncChartPair();renderChart();});
             quote.addEventListener('change',()=>{chartQuoteCurrency=quote.value;syncChartPair();renderChart();});
             for(const select of [base,quote]){
@@ -1774,10 +1756,22 @@
             }
             syncChartPair();
         }
-        function renderChart() {
+        let chartActive=false, chartFrame=0;
+        function renderChart(){
+            if (chartFrame) return;
+            chartFrame=requestAnimationFrame(()=>{
+                chartFrame=0;
+                fxUpdateHistoric();
+                if(chartActive) drawChart();
+            });
+        }
+        function drawChart() {
             const container = $('#chart-container'); if (!container) return;
             if (needsFullHistory() && historyNeedsRefresh && !historyLoading && Object.keys(liveRates).length) ensureFullHistory();
-            fxUpdateHistoric();
+            const styles = getComputedStyle(document.documentElement);
+            const textMuted = styles.getPropertyValue('--text-muted').trim() || '#5a6472';
+            const borderCol = styles.getPropertyValue('--border').trim() || '#e1e5ea';
+
             let cv = container.querySelector('#rateChart');
             if (!cv) { container.innerHTML = '<canvas id="rateChart"></canvas>'; cv = container.querySelector('#rateChart'); }
             const ctx = cv.getContext('2d');
@@ -1786,10 +1780,6 @@
                 if(!notice){ notice=document.createElement('div');notice.className='fx-chart-notice';container.appendChild(notice); }
                 return notice;
             })();
-            const styles = getComputedStyle(document.documentElement);
-            const textMuted = styles.getPropertyValue('--text-muted').trim() || '#5a6472';
-            const borderCol = styles.getPropertyValue('--border').trim() || '#e1e5ea';
-
             const waitingForFull = !['1D','5D'].includes(currentPeriod) && !fullHistoryReady;
             if (waitingForFull || (!Object.keys(historicalRates).length && initialLoadPromise)) {
                 if (chartInstance) { chartInstance.destroy(); chartInstance=null; }
@@ -1848,6 +1838,7 @@
                 if(chartInstance.options.scales?.y?.grid)chartInstance.options.scales.y.grid.color=borderCol;
                 chartInstance.data.labels = labels;
                 chartInstance.data.datasets[0].data = data;
+                chartInstance.data.datasets[0].tension=data.length>1200?0:0.35;
                 chartInstance.data.datasets[0].label = `${currentCurrency} / ${chartQuoteCurrency}`;
                 chartInstance.data.datasets[0].borderColor = color;
                 chartInstance.data.datasets[0].backgroundColor = gradient;
@@ -1862,7 +1853,7 @@
             chartInstance = new Chart(ctx, {
                 type: 'line',
                 plugins: [nbuPointerPlugin],
-                data: { labels, datasets: [{ label: `${currentCurrency} / ${chartQuoteCurrency}`, data, borderColor: color, backgroundColor: gradient, tension: 0.35, fill: true, pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: color, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3, borderWidth: 2.5 }] },
+                data: { labels, datasets: [{ label: `${currentCurrency} / ${chartQuoteCurrency}`, data, borderColor: color, backgroundColor: gradient, tension: data.length>1200?0:0.35, fill: true, pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: color, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3, borderWidth: 2.5 }] },
                 options: { responsive: true, maintainAspectRatio: false, devicePixelRatio: Math.min(window.devicePixelRatio||1, 2), onClick: fxChartSelect, animation: false, interaction: { mode: 'index', axis: 'x', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(0,0,0,0.85)', padding: 12, cornerRadius: 10, displayColors: false, callbacks: { title: items => formatDate(points[items[0]?.dataIndex]?.date), label: (c) => `${c.parsed.y.toFixed(dec)} ${(chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency)}` } } }, scales: { y: { beginAtZero: false, grid: { color: borderCol, drawTicks: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, padding: 8, callback: (v) => v.toFixed(dec) + ' ' + (chartQuoteCurrency==='UAH'?window.nbuUAHText:chartQuoteCurrency) } }, x: { grid: { display: false }, border: { display: false }, ticks: { color: textMuted, font: { size: 11 }, maxTicksLimit: 8, sampleSize: 24, padding: 6 } } } }
             });
             chartInstance._nbuAppearance=`${textMuted}|${borderCol}|${dec}|${currentLang}|${currentPeriod}`;
@@ -1962,10 +1953,10 @@
             $('#conv-detail').textContent = detail + (fxFee() ? ` · ${fxT('feeApplied')} ${fxNum(fxFee()*100,1)}%` : '');
             fxUpdateMulti();
         }
+        let converterReady=false;
         function initConverter(rates) {
-            ['#conv-swap','#conv-from-picker','#conv-to-picker','#copy-result'].forEach(sel => {
-                const el = $(sel); if (!el) return; const clone = el.cloneNode(true); el.parentNode.replaceChild(clone, el);
-            });
+            if (converterReady) return convert();
+            converterReady=true;
             $('#conv-swap').addEventListener('click', () => { const f = $('#conv-from-picker').dataset.value; const t2 = $('#conv-to-picker').dataset.value; setPickerValue('from', t2); setPickerValue('to', f); convert(); });
             $('#conv-from-picker').addEventListener('click', () => openPicker('from'));
             $('#conv-to-picker').addEventListener('click', () => openPicker('to'));
@@ -2056,11 +2047,12 @@
             const amount = converterAmounts()?.amount ?? NaN;
             const source = fxRate(from);
             const targets = ['UAH','USD','EUR','PLN','GBP','USDT'].filter(code => code !== from).slice(0,5);
-            node.innerHTML = targets.map(code => {
+            const html = targets.map(code => {
                 const r = fxCurrencySource(code);
                 const value = source > 0 && r > 0 ? amount * source / r / (1 + fxFee()) : NaN;
                 return `<div class="fx-list-item"><span class="fx-symbol"><span class="fx-flag">${fxMultiIcon(code)}</span>${code}</span><span class="fx-num">${fxNum(value,code === 'USDT' ? 3 : 2)}</span></div>`;
             }).join('');
+            if(node._lastRows!==html){node._lastRows=html;node.innerHTML=html;}
         }
         const FX_CONVERTER_SESSION_KEY = 'nbu_converter_session_v1';
         function fxCalculationParams() {
@@ -2527,12 +2519,13 @@
             if(dates[idx]){$('#fx-hdate').value=dates[idx];if([...$('#fx-hcurrency').options].some(o=>o.value===currentCurrency))$('#fx-hcurrency').value=currentCurrency;fxUpdateHistoric();chart.draw();}
         }
 
-        loadChartLibrary();
         document.addEventListener('DOMContentLoaded', async () => {
-            initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(); fxInit(); initChartPair();
+            initTheme(); initA11y(); initLanguage(); initPreciseRate(); applyTranslations(true);
+            await new Promise(resolve=>setTimeout(resolve,0));
+            fxInit(); initChartPair();
 
             $$('#period-switcher .period-btn').forEach(btn => {
-                btn.addEventListener('click', () => { selectPeriod(btn.dataset.period); renderChart(); });
+                btn.addEventListener('click', () => { selectPeriod(btn.dataset.period); startChart(); });
             });
 
             $$('#crypto-period-switcher .period-btn').forEach(btn => {
@@ -2612,9 +2605,16 @@
             const initialNotice=$('#chart-container .fx-chart-notice');
             if(initialNotice)initialNotice.textContent=currentLang==='en'?'Loading selected period…':'Завантаження вибраного періоду…';
             $$('#crypto-period-switcher .period-btn').forEach(b=>b.classList.toggle('active',b.dataset.period===currentCryptoPeriod));
+            const startChart=()=>{chartActive=true;loadChartLibrary();renderChart();};
+            if (window.NbuHomeLite) {
+                NbuHomeLite.watch('chart-container',startChart);
+                NbuHomeLite.watch('fx-multi-list',loadCrypto);
+                NbuHomeLite.watch('fx-p2p-rate',loadCrypto);
+            } else {startChart();loadCrypto();}
             window.NbuHomeLite?.watch('card-rates-card',()=>{if(!lastBankPoll || Date.now()-lastBankPoll>=BANK_POLL_INTERVAL)initBankCarousel();});
             window.NbuHomeLite?.watch('crypto-card',()=>{renderCryptoCards();loadCrypto();});
             window.NbuHomeLite?.watch('fx-history-panel',()=>{if(Object.keys(liveRates).length){ensureFullHistory();fxUpdateHistoric();}});
+            await new Promise(resolve=>setTimeout(resolve,0));
             await loadAll();
         });
 
