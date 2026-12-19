@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<html lang="uk"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1, viewport-fit=cover" name="viewport"/>
+<html lang="uk"><head><meta charset="utf-8"/>
+<meta name="darkreader-lock">
+<script data-cfasync="false">
+(() => {
+  const fallback = document.querySelector('style.darkreader--fallback');
+  if (fallback && !document.documentElement.hasAttribute('data-darkreader-mode')) {
+    fallback.media = 'not all';
+  }
+})();
+</script>
+<meta content="width=device-width,initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta name="theme-color" content="#0e1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,4 +44,3 @@ nav.links svg{width:16px;height:16px;flex:none}
 </main><script>(()=>{try{const l=localStorage.getItem('nbu_site_lang_v1');const theme=localStorage.getItem('nbu_site_theme_v2');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;if(theme==='custom'){const c=JSON.parse(localStorage.getItem('nbu_site_custom_colors_v2')||'{}');const valid=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);if(valid(c.bg)&&valid(c.text)&&valid(c.accent)){const r=document.documentElement;const n=parseInt(c.bg.slice(1),16);const dark=((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)<128;r.dataset.theme=dark?'dark':'light';for(const [k,v] of [['--bg',c.bg],['--text',c.text],['--accent',c.accent]])r.style.setProperty(k,v);r.style.setProperty('--panel','color-mix(in srgb,var(--bg) 94%,var(--text))');r.style.setProperty('--soft','color-mix(in srgb,var(--bg) 89%,var(--text))');r.style.setProperty('--line','color-mix(in srgb,var(--bg) 78%,var(--text))');r.style.setProperty('--muted','color-mix(in srgb,var(--text) 72%,var(--bg))');const a=parseInt(c.accent.slice(1),16);r.style.setProperty('--on',((a>>16&255)*.299+(a>>8&255)*.587+(a&255)*.114)<128?'#fff':'#101214')}}if(l==='en'){document.documentElement.lang='en';const words={"heading": "Page not found", "desc": "The address may have changed or the page no longer exists. Choose a section below.", "home": "Home", "retry": "Try again", "links": "Useful sections", "banks": "Banks", "stocks": "Stocks", "cities": "Cities", "graphics": "Graphics", "brand": "NBU Rate", "status": "Error", "converter": "Converter", "rates": "NBU rates", "dollar": "Dollar", "euro": "Euro", "zloty": "Zloty", "pound": "Pound", "crypto": "Crypto", "widgets": "Widgets", "serviceStatus": "Service status", "calculators": "Calculators", "qr": "QR payment"};for(const e of document.querySelectorAll('[data-key]'))e.textContent=words[e.dataset.key]||e.textContent;document.title=words.heading+' | NBU Rate'}}catch(_){}document.getElementById('retry').addEventListener('click',()=>location.reload())})();</script>
 
 </body></html>
-
