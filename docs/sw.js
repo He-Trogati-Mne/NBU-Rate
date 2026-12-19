@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nbu-rate-202612181859';
+const CACHE_NAME = 'nbu-rate-20261219-dr-v3';
 const HISTORY_DISK_CACHE = 'nbu-rate-history-data-v1';
 
 const MARKET_LOGOS = [
@@ -152,8 +152,6 @@ const FILES = [
 
 const STATIC_ASSETS = new Set(FILES.filter(file => /\.(?:css|js)\?v=[a-f0-9]{12}$/.test(file)).map(file => new URL(file, self.registration.scope).href));
 
-// Only the start screen and offline fallback are installed eagerly.
-// Section-specific assets are cached when requested.
 const SHELL = new Set([
   './usd-example.js',
   './ui/chrome.webp',
