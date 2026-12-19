@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<html lang="uk"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1, viewport-fit=cover" name="viewport"/>
+<html lang="uk"><head><meta charset="utf-8"/>
+<meta name="darkreader-lock">
+<script data-cfasync="false">
+(() => {
+  const fallback = document.querySelector('style.darkreader--fallback');
+  if (fallback && !document.documentElement.hasAttribute('data-darkreader-mode')) {
+    fallback.media = 'not all';
+  }
+})();
+</script>
+<meta content="width=device-width,initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta name="theme-color" content="#0e1012">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
