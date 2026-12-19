@@ -2,6 +2,16 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
+<meta name="darkreader-lock">
+<script data-cfasync="false">
+(() => {
+  const fallback = document.querySelector('style.darkreader--fallback');
+  if (fallback && !document.documentElement.hasAttribute('data-darkreader-mode')) {
+    fallback.media = 'not all';
+  }
+})();
+</script>
+
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>EUR/UAH — курс валют | Курс НБУ</title><script>try{if(localStorage.getItem('nbu_site_lang_v1')==='en'){document.documentElement.lang='en';document.title='EUR/UAH exchange rate | NBU Rate'}}catch{}</script>
   <link rel="canonical" href="https://nbu-rate.info/kurs-yevro/">
