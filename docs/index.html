@@ -1,80 +1,31 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-theme="system">
 <head>
 <meta charset="utf-8"/>
+<meta name="darkreader-lock">
+<script data-cfasync="false">
+(() => {
+  const fallback = document.querySelector('style.darkreader--fallback');
+  if (fallback && !document.documentElement.hasAttribute('data-darkreader-mode')) {
+    fallback.media = 'not all';
+  }
+})();
+</script>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <meta content="LfPlSooILG8H12Ov4mCh2Dq8bAOYDjIMN8NFanQzM6A" name="google-site-verification"/>
 <meta content="jF2ltnXgf51Xf9Us-q-rr-dhLOuYV3kdF21LpPn9xF4" name="google-site-verification"/>
 <link href="favicon.ico" id="favicon-link" rel="icon" type="image/x-icon"/>
-<meta content="#0e1012" name="theme-color">
-<script>
-    (function () {
-        var android = /Android/i.test(navigator.userAgent || '');
-        var manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = android ? '/manifest-android.webmanifest?v=23' : '/manifest.webmanifest?v=23';
-        document.head.appendChild(manifestLink);
-    })();
-    </script>
-<link href="./favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
-<meta content="yes" name="mobile-web-app-capable">
-<meta content="yes" name="apple-mobile-web-app-capable"/>
-<meta content="Курс НБУ" name="apple-mobile-web-app-title"/>
-<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
-<title data-seo-uk="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-en="NBU exchange rates today — USD, EUR, currency converter | NBU Rate">Курс НБУ сьогодні — долар, євро та конвертер валют</title>
-<link href="https://nbu-rate.info/" rel="canonical"/>
-<meta content="index, follow, max-image-preview:large" name="robots"/>
-<meta name="description" content="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-uk="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-en="Official National Bank of Ukraine currency exchange rates today: USD, EUR, PLN and GBP to UAH. Currency converter, historical charts and bank exchange rates.">
 <meta content="light dark" name="color-scheme">
-<meta property="og:title" content="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-uk="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-en="NBU exchange rates today — USD, EUR, currency converter | NBU Rate">
-<meta property="og:description" content="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-uk="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-en="Official National Bank of Ukraine currency exchange rates today: USD, EUR, PLN and GBP to UAH. Currency converter, historical charts and bank exchange rates.">
-<meta content="website" property="og:type"/>
-<meta content="NBU Rate" property="og:site_name"/>
-<meta content="uk_UA" property="og:locale"/>
-<meta content="https://nbu-rate.info/" property="og:url"/>
-<meta content="https://nbu-rate.info/favicon/web-app-manifest-512x512.png" property="og:image"/>
-<meta content="Логотип NBU Rate — курс гривні" property="og:image:alt"/>
-<meta content="summary" name="twitter:card"/>
-<meta name="twitter:title" content="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-uk="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-en="NBU exchange rates today — USD, EUR, currency converter | NBU Rate">
-<meta name="twitter:description" content="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-uk="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-en="Official National Bank of Ukraine currency exchange rates today: USD, EUR, PLN and GBP to UAH. Currency converter, historical charts and bank exchange rates.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NBU Rate","alternateName":"Курс НБУ","url":"https://nbu-rate.info/","inLanguage":["uk","en"],"description":"Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України."}</script>
-<script>
-    (function () {
-        var ua = navigator.userAgent || '';
-        var ipadDesktopUA = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-        var device = /iPhone|iPad|iPod/i.test(ua) || ipadDesktopUA ? 'ios' : /Android/i.test(ua) ? 'android' : 'desktop';
-        var browser = /EdgA\/|EdgiOS\/|Edg\//i.test(ua) ? 'edge' :
-                      /FxiOS\/|Firefox\//i.test(ua) ? 'firefox' :
-                      /CriOS\/|Chrome\//i.test(ua) ? 'chrome' :
-                      /Safari\//i.test(ua) ? 'safari' : 'other';
-        var root = document.documentElement;
-        root.setAttribute('data-device', device);
-        root.setAttribute('data-browser', browser);
-        window.nbuDeviceInfo = { device: device, browser: browser };
-        window.nbuUpdateSystemBars = function () {
-            var scheme = root.getAttribute('data-scheme') || 'dark';
-            var customBg = root.style.getPropertyValue('--bg').trim();
-            var background = customBg || (scheme === 'dark' ? '#0e1012' : '#f5f6f8');
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', background);
-            var apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-            if (apple) apple.setAttribute('content', scheme === 'dark' ? 'black-translucent' : 'default');
-        };
-        window.nbuUpdateSystemBars();
-    })();
-    </script>
-<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
-<link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
-<link crossorigin="" href="https://nbu-rate.nightmod.workers.dev" rel="preconnect"/>
-<link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
-<link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
-<link href="https://bank.gov.ua" rel="dns-prefetch"/>
-
-<link rel="preload" as="style" href="./home.min.css?v=202612181859"/>
-<link rel="preload" as="script" href="./nbu-app.min.js?v=202612181859" fetchpriority="high"/>
-
-
-<script>
+<meta content="#0e1012" name="theme-color">
+<style id="nbu-first-paint">
+:root{color-scheme:light dark;background-color:var(--bg,#f5f6f8)}
+@media(prefers-color-scheme:dark){:root{background-color:var(--bg,#0e1012)}}
+html:root[data-scheme="light"]{color-scheme:only light;background-color:var(--bg,#f5f6f8)}
+html:root[data-scheme="dark"]{color-scheme:only dark;background-color:var(--bg,#0e1012)}
+@media(hover:hover) and (pointer:fine){:root body{transition-property:none}}
+:where(body){margin:0;background-color:inherit}
+</style>
+<script data-cfasync="false">
     var safeLS = (function() {
         var ok = true;
         try { localStorage.setItem('__test__', '1'); localStorage.removeItem('__test__'); }
@@ -92,6 +43,7 @@
             var CUSTOM_KEY = 'nbu_site_custom_colors_v2';
             var PRESET_KEY = 'nbu_site_preset_v1';
             var t = safeLS.getItem(THEME_KEY) || 'system';
+            if (!['light','dark','system','custom'].includes(t)) t = 'system';
             var r = t;
 
             if (t === 'system') {
@@ -105,6 +57,12 @@
                 var c = {};
                 try { c = raw ? JSON.parse(raw) || {} : {}; } catch (e) {}
 
+                for (var k of ['bg','text','accent']) {
+                    if (typeof c[k] !== 'string') continue;
+                    var hex = c[k].replace('#','').trim();
+                    if (/^[a-f0-9]{3}$/i.test(hex)) hex = hex.replace(/./g,'$&$&');
+                    if (/^[a-f0-9]{6}$/i.test(hex)) c[k]='#'+hex;
+                }
                 var bg = typeof c.bg === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.bg) ? c.bg : '#1a1a1a';
                 var text = typeof c.text === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.text) ? c.text : '#e8eaed';
                 var accent = typeof c.accent === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.accent) ? c.accent : '#8ab4f8';
@@ -156,9 +114,9 @@
                 root.style.setProperty('--negative', isDark ? '#ff6b6b' : '#c5221f');
             }
 
-            document.documentElement.setAttribute('data-theme', r);
+            document.documentElement.setAttribute('data-theme', t);
             document.documentElement.setAttribute('data-scheme', scheme);
-            if (window.nbuUpdateSystemBars) window.nbuUpdateSystemBars();
+            document.querySelector('meta[name=theme-color]').content = bg || (scheme === 'dark' ? '#0e1012' : '#f5f6f8');
 
             var preset = safeLS.getItem(PRESET_KEY);
             var icons = {
@@ -184,6 +142,73 @@
         } catch (e) {}
     })();
     </script>
+<script>
+    (function () {
+        var android = /Android/i.test(navigator.userAgent || '');
+        var manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = android ? '/manifest-android.webmanifest?v=23' : '/manifest.webmanifest?v=23';
+        document.head.appendChild(manifestLink);
+    })();
+    </script>
+<link href="./favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<meta content="yes" name="mobile-web-app-capable">
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="Курс НБУ" name="apple-mobile-web-app-title"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<title data-seo-uk="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-en="NBU exchange rates today — USD, EUR, currency converter | NBU Rate">Курс НБУ сьогодні — долар, євро та конвертер валют</title>
+<link href="https://nbu-rate.info/" rel="canonical"/>
+<meta content="index, follow, max-image-preview:large" name="robots"/>
+<meta name="description" content="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-uk="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-en="Official National Bank of Ukraine currency exchange rates today: USD, EUR, PLN and GBP to UAH. Currency converter, historical charts and bank exchange rates.">
+<meta property="og:title" content="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-uk="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-en="NBU exchange rates today — USD, EUR, currency converter | NBU Rate">
+<meta property="og:description" content="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-uk="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-en="Official National Bank of Ukraine currency exchange rates today: USD, EUR, PLN and GBP to UAH. Currency converter, historical charts and bank exchange rates.">
+<meta content="website" property="og:type"/>
+<meta content="NBU Rate" property="og:site_name"/>
+<meta content="uk_UA" property="og:locale"/>
+<meta content="https://nbu-rate.info/" property="og:url"/>
+<meta content="https://nbu-rate.info/favicon/web-app-manifest-512x512.png" property="og:image"/>
+<meta content="Логотип NBU Rate — курс гривні" property="og:image:alt"/>
+<meta content="summary" name="twitter:card"/>
+<meta name="twitter:title" content="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-uk="Курс НБУ сьогодні — долар, євро та конвертер валют" data-seo-en="NBU exchange rates today — USD, EUR, currency converter | NBU Rate">
+<meta name="twitter:description" content="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-uk="Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України." data-seo-en="Official National Bank of Ukraine currency exchange rates today: USD, EUR, PLN and GBP to UAH. Currency converter, historical charts and bank exchange rates.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NBU Rate","alternateName":"Курс НБУ","url":"https://nbu-rate.info/","inLanguage":["uk","en"],"description":"Офіційні курси валют НБУ на сьогодні: долар США, євро, злотий і фунт до гривні. Конвертер валют, курс на дату, порівняння купівлі та продажу в банках України."}</script>
+<script>
+    (function () {
+        var ua = navigator.userAgent || '';
+        var ipadDesktopUA = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+        var device = /iPhone|iPad|iPod/i.test(ua) || ipadDesktopUA ? 'ios' : /Android/i.test(ua) ? 'android' : 'desktop';
+        var browser = /EdgA\/|EdgiOS\/|Edg\//i.test(ua) ? 'edge' :
+                      /FxiOS\/|Firefox\//i.test(ua) ? 'firefox' :
+                      /CriOS\/|Chrome\//i.test(ua) ? 'chrome' :
+                      /Safari\//i.test(ua) ? 'safari' : 'other';
+        var root = document.documentElement;
+        root.setAttribute('data-device', device);
+        root.setAttribute('data-browser', browser);
+        window.nbuDeviceInfo = { device: device, browser: browser };
+        window.nbuUpdateSystemBars = function () {
+            var scheme = root.getAttribute('data-scheme') || 'dark';
+            var customBg = root.style.getPropertyValue('--bg').trim();
+            var background = customBg || (scheme === 'dark' ? '#0e1012' : '#f5f6f8');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', background);
+            var apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+            if (apple) apple.setAttribute('content', scheme === 'dark' ? 'black-translucent' : 'default');
+        };
+        window.nbuUpdateSystemBars();
+    })();
+    </script>
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
+<link crossorigin="" href="https://nbu-rate.nightmod.workers.dev" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
+<link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
+<link href="https://bank.gov.ua" rel="dns-prefetch"/>
+
+<link rel="preload" as="style" href="./home.min.css?v=202612181859"/>
+<link rel="preload" as="script" href="./nbu-app.min.js?v=202612181859" fetchpriority="high"/>
+
+
+
 <link href="./company-profiles.css?v=026ff1a8f5d9" media="print" onload="this.media='all'" rel="stylesheet"/><noscript><link href="./company-profiles.css?v=026ff1a8f5d9" rel="stylesheet"/></noscript><script defer src="./original-crypto-map.js?v=202612181859"></script>
 <script defer src="./local-stock-map.js?v=202612181859"></script><script defer="" src="./logo-catalog.js?v=202612181859"></script><script defer="" src="./portal.js?v=202612180515"></script>
 
@@ -191,14 +216,14 @@
 
 
 
-</meta></meta></meta>
 
 
 
 
 
 
-<script id="nbu-intro-preflight">
+
+<script data-cfasync="false" id="nbu-intro-preflight">
 (()=>{try{if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden||location.hash||new URLSearchParams(location.search).has('settings'))return;
  const k='nbu_site_intro_last_shown_v1',last=Number(localStorage.getItem(k));if(new URLSearchParams(location.search).get('intro')!=='1'&&last>0&&Date.now()-last<86400000)return;
  document.documentElement.classList.add('nbu-intro-pending');setTimeout(()=>document.documentElement.classList.remove('nbu-intro-pending'),4000);
@@ -215,8 +240,11 @@
 
 <script id="nbu-prerender-data" type="application/json">{"source":"bank.gov.ua","updatedAt":"2026-12-17T15:00:37.113Z","quoteDate":"2026-12-18","data":[{"cc":"USD","txt":"Долар США","rate":45.2542,"exchangedate":"18.12.2026"},{"cc":"EUR","txt":"Євро","rate":48.4295,"exchangedate":"18.12.2026"},{"cc":"GBP","txt":"Фунт стерлінгів","rate":57.8174,"exchangedate":"18.12.2026"},{"cc":"PLN","txt":"Польський злотий","rate":10.867,"exchangedate":"18.12.2026"},{"cc":"CNY","txt":"Китайський юань","rate":6.7459,"exchangedate":"18.12.2026"},{"cc":"CHF","txt":"Швейцарський франк","rate":52.0424,"exchangedate":"18.12.2026"},{"cc":"JPY","txt":"Японська єна","rate":0.27955,"exchangedate":"18.12.2026"},{"cc":"CAD","txt":"Канадський долар","rate":31.3134,"exchangedate":"18.12.2026"},{"cc":"AUD","txt":"Австралійський долар","rate":29.0412,"exchangedate":"18.12.2026"},{"cc":"TRY","txt":"Турецька ліра","rate":0.882,"exchangedate":"18.12.2026"},{"cc":"SEK","txt":"Шведська крона","rate":4.2726,"exchangedate":"18.12.2026"},{"cc":"NOK","txt":"Норвезька крона","rate":4.49,"exchangedate":"18.12.2026"},{"cc":"DKK","txt":"Данська крона","rate":6.4782,"exchangedate":"18.12.2026"},{"cc":"CZK","txt":"Чеська крона","rate":1.9771,"exchangedate":"18.12.2026"},{"cc":"HUF","txt":"Угорський форинт","rate":0.132218,"exchangedate":"18.12.2026"},{"cc":"RON","txt":"Румунський лей","rate":9.0544,"exchangedate":"18.12.2026"},{"cc":"ILS","txt":"Ізраїльський шекель","rate":13.4551,"exchangedate":"18.12.2026"},{"cc":"KRW","txt":"Південнокорейська вона","rate":0.03362,"exchangedate":"18.12.2026"},{"cc":"SGD","txt":"Сінгапурський долар","rate":34.7342,"exchangedate":"18.12.2026"},{"cc":"HKD","txt":"Гонконгський долар","rate":5.7769,"exchangedate":"18.12.2026"},{"cc":"NZD","txt":"Новозеландський долар","rate":24.0778,"exchangedate":"18.12.2026"},{"cc":"MXN","txt":"Мексиканське песо","rate":2.276,"exchangedate":"18.12.2026"},{"cc":"INR","txt":"Індійська рупія","rate":0.49026,"exchangedate":"18.12.2026"},{"cc":"TND","txt":"Туніський динар","rate":14.4297,"exchangedate":"18.12.2026"},{"cc":"EGP","txt":"Єгипетський фунт","rate":0.8349,"exchangedate":"18.12.2026"},{"cc":"DZD","txt":"Алжирський динар","rate":0.32332,"exchangedate":"18.12.2026"},{"cc":"AED","txt":"Дирхам ОАЕ","rate":12.3206,"exchangedate":"18.12.2026"},{"cc":"SAR","txt":"Саудівський ріял","rate":12.0623,"exchangedate":"18.12.2026"},{"cc":"AZN","txt":"Азербайджанський манат","rate":26.6006,"exchangedate":"18.12.2026"},{"cc":"GEL","txt":"Грузинський ларі","rate":17.4819,"exchangedate":"18.12.2026"},{"cc":"KZT","txt":"Казахстанський теньге","rate":0.097657,"exchangedate":"18.12.2026"},{"cc":"MYR","txt":"Малайзійський ринггіт","rate":10.8165,"exchangedate":"18.12.2026"},{"cc":"THB","txt":"Таїландський бат","rate":1.32825,"exchangedate":"18.12.2026"},{"cc":"MDL","txt":"Молдовський лей","rate":2.4221,"exchangedate":"18.12.2026"},{"cc":"ZAR","txt":"Південноафриканський ренд","rate":2.5583,"exchangedate":"18.12.2026"},{"cc":"RSD","txt":"Сербський динар","rate":0.41117,"exchangedate":"18.12.2026"},{"cc":"BDT","txt":"Бангладеська така","rate":0.36308,"exchangedate":"18.12.2026"},{"cc":"IDR","txt":"Індонезійська рупія","rate":0.0024535,"exchangedate":"18.12.2026"},{"cc":"LBP","txt":"Ліванський фунт","rate":0.000505,"exchangedate":"18.12.2026"},{"cc":"VND","txt":"В’єтнамський донг","rate":0.0017325,"exchangedate":"18.12.2026"},{"cc":"XDR","txt":"СПЗ (спеціальні права запозичення)","rate":60.1172,"exchangedate":"18.12.2026"},{"cc":"XAU","txt":"Золото (тройська унція)","rate":166519.5,"exchangedate":"18.12.2026"},{"cc":"XAG","txt":"Срібло (тройська унція)","rate":1958.48,"exchangedate":"18.12.2026"},{"cc":"XPT","txt":"Платина (тройська унція)","rate":59673.03,"exchangedate":"18.12.2026"},{"cc":"XPD","txt":"Паладій (тройська унція)","rate":41203.65,"exchangedate":"18.12.2026"}]}</script>
 <script id="nbu-exchange-schema" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ExchangeRateSpecification","name":"USD/UAH","currency":"USD","url":"https://nbu-rate.info/kurs-dolara/","currentExchangeRate":{"@type":"UnitPriceSpecification","price":45.2542,"priceCurrency":"UAH","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitText":"USD"},"validFrom":"2026-12-18","validThrough":"2026-12-18"}},{"@type":"ExchangeRateSpecification","name":"EUR/UAH","currency":"EUR","url":"https://nbu-rate.info/kurs-yevro/","currentExchangeRate":{"@type":"UnitPriceSpecification","price":48.4295,"priceCurrency":"UAH","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitText":"EUR"},"validFrom":"2026-12-18","validThrough":"2026-12-18"}},{"@type":"ExchangeRateSpecification","name":"PLN/UAH","currency":"PLN","url":"https://nbu-rate.info/kurs-zlotoho/","currentExchangeRate":{"@type":"UnitPriceSpecification","price":10.867,"priceCurrency":"UAH","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitText":"PLN"},"validFrom":"2026-12-18","validThrough":"2026-12-18"}},{"@type":"ExchangeRateSpecification","name":"GBP/UAH","currency":"GBP","url":"https://nbu-rate.info/kurs-funta/","currentExchangeRate":{"@type":"UnitPriceSpecification","price":57.8174,"priceCurrency":"UAH","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitText":"GBP"},"validFrom":"2026-12-18","validThrough":"2026-12-18"}}]}</script>
-<script defer src="/brand-lights.js?v=202612180515"></script><meta name="google-adsense-account" content="ca-pub-5504380757166523"/><link rel="stylesheet" href="./home.min.css?v=202612181859"/></head>
+<script defer src="/brand-lights.js?v=202612180515"></script><meta name="google-adsense-account" content="ca-pub-5504380757166523"/></head>
 <body>
+<!-- Paint the themed background before waiting for the preloaded UI styles. -->
+<link rel="stylesheet" href="./home.min.css?v=202612181859"/>
+
 <div class="nbu-launch" id="nbu-launch"><div class="nbu-launch-cover" aria-hidden="true"></div></div>
 <header class="hero">
 <div class="container">
